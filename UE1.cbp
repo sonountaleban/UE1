@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="UE1" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Debug">
+				<Option output="bin/Debug/UE1" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Debug/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+					<Add option="-D_DEBUG" />
+				</Compiler>
+			</Target>
+			<Target title="Release">
+				<Option output="bin/Release/UE1" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Release/" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="`sdl2-config --cflags`" />
+			<Add option="-ffunction-sections" />
+			<Add option="-fno-strict-aliasing" />
+			<Add option="-Wno-write-strings" />
+			<Add option="-DUNREAL_STATIC" />
+			<Add option="-DPLATFORM_64BIT" />
+			<Add option="-DPLATFORM_LITTLE_ENDIAN" />
+			<Add option="-DPLATFORM_SDL" />
+			<Add option="-DPLATFORM_POSIX" />
+			<Add option="-DPLATFORM_CASE_SENSITIVE_FS" />
+			<Add directory="src/Core/Inc" />
+			<Add directory="src/Core/Src" />
+			<Add directory="src/Engine/Inc" />
+			<Add directory="src/Engine/Src" />
+			<Add directory="src/Render/Inc" />
+			<Add directory="src/IpDrv/Inc" />
+			<Add directory="src/IpDrv/Src" />
+			<Add directory="src/Fire/Inc" />
+			<Add directory="src/Fire/Src" />
+			<Add directory="src/NSDLDrv/Src" />
+			<Add directory="src/NSDLDrv/Inc" />
+			<Add directory="src/NOpenGLDrv" />
+			<Add directory="src/glad" />
+			<Add directory="src/NOpenALDrv" />
+		</Compiler>
+		<Linker>
+			<Add option="`sdl2-config --libs`" />
+			<Add option="-lopenal" />
+			<Add option="-lxmp" />
+		</Linker>
+		<Unit filename="src/Core/Inc/Core.h" />
+		<Unit filename="src/Core/Inc/CoreClasses.h" />
+		<Unit filename="src/Core/Inc/UnArc.h" />
+		<Unit filename="src/Core/Inc/UnBuild.h" />
+		<Unit filename="src/Core/Inc/UnCId.h" />
+		<Unit filename="src/Core/Inc/UnCache.h" />
+		<Unit filename="src/Core/Inc/UnClass.h" />
+		<Unit filename="src/Core/Inc/UnConfig.h" />
+		<Unit filename="src/Core/Inc/UnCorObj.h" />
+		<Unit filename="src/Core/Inc/UnFile.h" />
+		<Unit filename="src/Core/Inc/UnGcc.h" />
+		<Unit filename="src/Core/Inc/UnMem.h" />
+		<Unit filename="src/Core/Inc/UnName.h" />
+		<Unit filename="src/Core/Inc/UnNames.h" />
+		<Unit filename="src/Core/Inc/UnObjBas.h" />
+		<Unit filename="src/Core/Inc/UnObjVer.h" />
+		<Unit filename="src/Core/Inc/UnPlatfm.h" />
+		<Unit filename="src/Core/Inc/UnScript.h" />
+		<Unit filename="src/Core/Inc/UnStack.h" />
+		<Unit filename="src/Core/Inc/UnStaticExports.h" />
+		<Unit filename="src/Core/Inc/UnTemplate.h" />
+		<Unit filename="src/Core/Inc/UnThread.h" />
+		<Unit filename="src/Core/Inc/UnType.h" />
+		<Unit filename="src/Core/Inc/UnVcWin32.h" />
+		<Unit filename="src/Core/Src/Core.cpp" />
+		<Unit filename="src/Core/Src/CorePrivate.h" />
+		<Unit filename="src/Core/Src/UnCache.cpp" />
+		<Unit filename="src/Core/Src/UnClass.cpp" />
+		<Unit filename="src/Core/Src/UnConfig.cpp" />
+		<Unit filename="src/Core/Src/UnCorSc.cpp" />
+		<Unit filename="src/Core/Src/UnFile.cpp" />
+		<Unit filename="src/Core/Src/UnGUID.cpp" />
+		<Unit filename="src/Core/Src/UnLinker.h" />
+		<Unit filename="src/Core/Src/UnMem.cpp" />
+		<Unit filename="src/Core/Src/UnName.cpp" />
+		<Unit filename="src/Core/Src/UnObj.cpp" />
+		<Unit filename="src/Core/Src/UnOutDev.cpp" />
+		<Unit filename="src/Core/Src/UnPlat.cpp" />
+		<Unit filename="src/Core/Src/UnProp.cpp" />
+		<Unit filename="src/Core/Src/UnStaticExports.cpp" />
+		<Unit filename="src/Core/Src/UnThread.cpp" />
+		<Unit filename="src/Engine/Inc/AActor.h" />
+		<Unit filename="src/Engine/Inc/ABrush.h" />
+		<Unit filename="src/Engine/Inc/ACamera.h" />
+		<Unit filename="src/Engine/Inc/AMover.h" />
+		<Unit filename="src/Engine/Inc/APawn.h" />
+		<Unit filename="src/Engine/Inc/APlayerPawn.h" />
+		<Unit filename="src/Engine/Inc/AZoneInfo.h" />
+		<Unit filename="src/Engine/Inc/Engine.h" />
+		<Unit filename="src/Engine/Inc/EngineClasses.h" />
+		<Unit filename="src/Engine/Inc/UnActor.h" />
+		<Unit filename="src/Engine/Inc/UnAudio.h" />
+		<Unit filename="src/Engine/Inc/UnBunch.h" />
+		<Unit filename="src/Engine/Inc/UnCamera.h" />
+		<Unit filename="src/Engine/Inc/UnChan.h" />
+		<Unit filename="src/Engine/Inc/UnConn.h" />
+		<Unit filename="src/Engine/Inc/UnDynBsp.h" />
+		<Unit filename="src/Engine/Inc/UnEngine.h" />
+		<Unit filename="src/Engine/Inc/UnGame.h" />
+		<Unit filename="src/Engine/Inc/UnIn.h" />
+		<Unit filename="src/Engine/Inc/UnLevel.h" />
+		<Unit filename="src/Engine/Inc/UnMath.h" />
+		<Unit filename="src/Engine/Inc/UnMesh.h" />
+		<Unit filename="src/Engine/Inc/UnModel.h" />
+		<Unit filename="src/Engine/Inc/UnNet.h" />
+		<Unit filename="src/Engine/Inc/UnNetDrv.h" />
+		<Unit filename="src/Engine/Inc/UnObj.h" />
+		<Unit filename="src/Engine/Inc/UnParams.h" />
+		<Unit filename="src/Engine/Inc/UnPlayer.h" />
+		<Unit filename="src/Engine/Inc/UnPrim.h" />
+		<Unit filename="src/Engine/Inc/UnReach.h" />
+		<Unit filename="src/Engine/Inc/UnRenDev.h" />
+		<Unit filename="src/Engine/Inc/UnRender.h" />
+		<Unit filename="src/Engine/Inc/UnTex.h" />
+		<Unit filename="src/Engine/Inc/UnURL.h" />
+		<Unit filename="src/Engine/Src/Amd3d.h" />
+		<Unit filename="src/Engine/Src/Engine.cpp" />
+		<Unit filename="src/Engine/Src/EnginePrivate.h" />
+		<Unit filename="src/Engine/Src/UnActCol.cpp" />
+		<Unit filename="src/Engine/Src/UnActor.cpp" />
+		<Unit filename="src/Engine/Src/UnAudio.cpp" />
+		<Unit filename="src/Engine/Src/UnBunch.cpp" />
+		<Unit filename="src/Engine/Src/UnCamMgr.cpp" />
+		<Unit filename="src/Engine/Src/UnCamera.cpp" />
+		<Unit filename="src/Engine/Src/UnCanvas.cpp" />
+		<Unit filename="src/Engine/Src/UnChan.cpp" />
+		<Unit filename="src/Engine/Src/UnCon.cpp" />
+		<Unit filename="src/Engine/Src/UnCon.h" />
+		<Unit filename="src/Engine/Src/UnConn.cpp" />
+		<Unit filename="src/Engine/Src/UnDynBsp.cpp" />
+		<Unit filename="src/Engine/Src/UnEngine.cpp" />
+		<Unit filename="src/Engine/Src/UnFPoly.cpp" />
+		<Unit filename="src/Engine/Src/UnFont.cpp" />
+		<Unit filename="src/Engine/Src/UnGame.cpp" />
+		<Unit filename="src/Engine/Src/UnIn.cpp" />
+		<Unit filename="src/Engine/Src/UnLevAct.cpp" />
+		<Unit filename="src/Engine/Src/UnLevTic.cpp" />
+		<Unit filename="src/Engine/Src/UnLevel.cpp" />
+		<Unit filename="src/Engine/Src/UnMath.cpp" />
+		<Unit filename="src/Engine/Src/UnMesh.cpp" />
+		<Unit filename="src/Engine/Src/UnModel.cpp" />
+		<Unit filename="src/Engine/Src/UnMover.cpp" />
+		<Unit filename="src/Engine/Src/UnParams.cpp" />
+		<Unit filename="src/Engine/Src/UnPath.cpp" />
+		<Unit filename="src/Engine/Src/UnPath.h" />
+		<Unit filename="src/Engine/Src/UnPawn.cpp" />
+		<Unit filename="src/Engine/Src/UnPhysic.cpp" />
+		<Unit filename="src/Engine/Src/UnPlayer.cpp" />
+		<Unit filename="src/Engine/Src/UnPrim.cpp" />
+		<Unit filename="src/Engine/Src/UnReach.cpp" />
+		<Unit filename="src/Engine/Src/UnRoute.cpp" />
+		<Unit filename="src/Engine/Src/UnScript.cpp" />
+		<Unit filename="src/Engine/Src/UnTex.cpp" />
+		<Unit filename="src/Engine/Src/UnTrace.cpp" />
+		<Unit filename="src/Engine/Src/UnURL.cpp" />
+		<Unit filename="src/Engine/Src/Unreal.cpp" />
+		<Unit filename="src/Fire/Inc/FireClasses.h" />
+		<Unit filename="src/Fire/Src/FractalPrivate.h" />
+		<Unit filename="src/Fire/Src/UnFractal.cpp" />
+		<Unit filename="src/IpDrv/Src/IpDrv.cpp" />
+		<Unit filename="src/IpDrv/Src/IpDrvPrivate.h" />
+		<Unit filename="src/IpDrv/Src/TcpLink.cpp" />
+		<Unit filename="src/IpDrv/Src/UdpLink.cpp" />
+		<Unit filename="src/IpDrv/Src/UnSocket.cpp" />
+		<Unit filename="src/IpDrv/Src/UnSocket.h" />
+		<Unit filename="src/NOpenALDrv/NOpenALDrv.cpp" />
+		<Unit filename="src/NOpenALDrv/NOpenALDrvPrivate.h" />
+		<Unit filename="src/NOpenGLDrv/NOpenGLDrv.cpp" />
+		<Unit filename="src/NOpenGLDrv/NOpenGLDrvPrivate.h" />
+		<Unit filename="src/NSDLDrv/Inc/NSDLDrv.h" />
+		<Unit filename="src/NSDLDrv/Src/NSDLClient.cpp" />
+		<Unit filename="src/NSDLDrv/Src/NSDLDrv.cpp" />
+		<Unit filename="src/NSDLDrv/Src/NSDLViewport.cpp" />
+		<Unit filename="src/Render/Inc/Amd3d.h" />
+		<Unit filename="src/Render/Inc/RenderClasses.h" />
+		<Unit filename="src/Render/Inc/RenderPrivate.h" />
+		<Unit filename="src/Render/Inc/UnSpan.h" />
+		<Unit filename="src/Render/Src/Render.cpp" />
+		<Unit filename="src/Render/Src/UnLight.cpp" />
+		<Unit filename="src/Render/Src/UnMeshRn.cpp" />
+		<Unit filename="src/Render/Src/UnRandom.cpp" />
+		<Unit filename="src/Render/Src/UnRender.cpp" />
+		<Unit filename="src/Render/Src/UnSoftLn.cpp" />
+		<Unit filename="src/Render/Src/UnSpan.cpp" />
+		<Unit filename="src/Render/Src/UnSprite.cpp" />
+		<Unit filename="src/Render/Src/UnTest.cpp" />
+		<Unit filename="src/Unreal/Src/SDLLaunch.cpp" />
+		<Unit filename="src/glad/glad.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="src/glad/glad.h" />
+		<Unit filename="src/glad/khrplatform.h" />
+		<Extensions />
+	</Project>
+</CodeBlocks_project_file>
