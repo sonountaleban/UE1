@@ -201,6 +201,9 @@ enum ETextureClear
 	TCLEAR_Bitmap   = 2,    // Clear the immediate bitmap.
 };
 
+// Members mirrored in UnrealScript are laid out with 4-byte alignment, as in the script classes.
+#pragma pack(push,4)
+
 //
 // A low-level bitmap.
 //
@@ -307,6 +310,7 @@ class ENGINE_API UTexture : public UBitmap
 		return AnimCur ? AnimCur : this;
 	}
 };
+#pragma pack(pop)
 
 //
 // Texture formats.

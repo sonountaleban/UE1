@@ -10,6 +10,9 @@
 	UCanvas.
 -----------------------------------------------------------------------------*/
 
+// Members mirrored in UnrealScript are laid out with 4-byte alignment, as in the script classes.
+#pragma pack(push,4)
+
 //
 // A drawing canvas.
 //
@@ -50,6 +53,7 @@ class ENGINE_API UCanvas : public UObject
 	INTRINSIC(execDrawText)
 	INTRINSIC(execDrawTile)
 };
+#pragma pack(pop)
 
 /*-----------------------------------------------------------------------------
 	FHitCause.

@@ -1,3 +1,8 @@
+// Which package this file belongs to. CMake passes this; Code::Blocks gets it here.
+#ifndef UPACKAGE_NAME
+#define UPACKAGE_NAME NSDLDrv
+#endif
+
 #include "Engine.h"
 #include "SDL2/SDL.h"
 

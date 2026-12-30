@@ -34,6 +34,7 @@ struct CORE_API FFrame
 	FLOAT ReadFloat();
 	INT ReadWord();
 	FName ReadName();
+	UObject* ReadObject();
 };
 
 //

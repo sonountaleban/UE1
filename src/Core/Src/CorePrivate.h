@@ -7,6 +7,11 @@
 	Core public includes.
 ----------------------------------------------------------------------------*/
 
+// Which package this file belongs to. CMake passes this; Code::Blocks gets it here.
+#ifndef UPACKAGE_NAME
+#define UPACKAGE_NAME Core
+#endif
+
 #include "Core.h"
 
 /*-----------------------------------------------------------------------------

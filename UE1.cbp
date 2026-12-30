@@ -7,7 +7,8 @@
 		<Option compiler="gcc" />
 		<Build>
 			<Target title="Debug">
-				<Option output="bin/Debug/UE1" prefix_auto="1" extension_auto="1" />
+				<Option output="Unreal/System/Unreal" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="Unreal/System" />
 				<Option object_output="obj/Debug/" />
 				<Option type="1" />
 				<Option compiler="gcc" />
@@ -17,7 +18,8 @@
 				</Compiler>
 			</Target>
 			<Target title="Release">
-				<Option output="bin/Release/UE1" prefix_auto="1" extension_auto="1" />
+				<Option output="Unreal/System/Unreal" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="Unreal/System" />
 				<Option object_output="obj/Release/" />
 				<Option type="0" />
 				<Option compiler="gcc" />
@@ -89,7 +91,9 @@
 		<Unit filename="src/Core/Src/UnCache.cpp" />
 		<Unit filename="src/Core/Src/UnClass.cpp" />
 		<Unit filename="src/Core/Src/UnConfig.cpp" />
-		<Unit filename="src/Core/Src/UnCorSc.cpp" />
+		<Unit filename="src/Core/Src/UnCorSc.cpp">
+			<Option compiler="gcc" use="1" buildCommand="$compiler $options $includes -Og -c $file -o $object" />
+		</Unit>
 		<Unit filename="src/Core/Src/UnFile.cpp" />
 		<Unit filename="src/Core/Src/UnGUID.cpp" />
 		<Unit filename="src/Core/Src/UnLinker.h" />
@@ -98,7 +102,9 @@
 		<Unit filename="src/Core/Src/UnObj.cpp" />
 		<Unit filename="src/Core/Src/UnOutDev.cpp" />
 		<Unit filename="src/Core/Src/UnPlat.cpp" />
-		<Unit filename="src/Core/Src/UnProp.cpp" />
+		<Unit filename="src/Core/Src/UnProp.cpp">
+			<Option compiler="gcc" use="1" buildCommand="$compiler $options $includes -Og -c $file -o $object" />
+		</Unit>
 		<Unit filename="src/Core/Src/UnStaticExports.cpp" />
 		<Unit filename="src/Core/Src/UnThread.cpp" />
 		<Unit filename="src/Engine/Inc/AActor.h" />

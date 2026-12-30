@@ -10,6 +10,11 @@
 	Dependencies.
 ----------------------------------------------------------------------------*/
 
+// Which package this file belongs to. CMake passes this; Code::Blocks gets it here.
+#ifndef UPACKAGE_NAME
+#define UPACKAGE_NAME Fire
+#endif
+
 #include "Engine.h"
 
 /*----------------------------------------------------------------------------
@@ -69,6 +74,9 @@ int CycleCount()
 /*----------------------------------------------------------------------------
 	UFractalTexture.
 ----------------------------------------------------------------------------*/
+
+// Members mirrored in UnrealScript are laid out with 4-byte alignment, as in the script classes.
+#pragma pack(push,4)
 
 //
 // Base fractal texture object.
@@ -506,7 +514,7 @@ class DLL_EXPORT UIceTexture : public UFractalTexture
 	BYTE        Frequency;
 	BYTE        Amplitude;
 
-	DWORD       MoveIce:1;   // Mirrored as BOOLEAN in C++
+	DWORD       MoveIce:1 GCC_PACK(4);   // Mirrored as BOOLEAN in C++
 	FLOAT       MasterCount;
 	FLOAT       UDisplace;
 	FLOAT 		VDisplace;
@@ -543,6 +551,7 @@ class DLL_EXPORT UIceTexture : public UFractalTexture
 	void BlitTexIce();
 	void BlitIceTex();
 };
+#pragma pack(pop)
 
 /*-----------------------------------------------------------------------------
     The End.

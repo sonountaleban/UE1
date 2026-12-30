@@ -1,3 +1,8 @@
+// Which package this file belongs to. CMake passes this; Code::Blocks gets it here.
+#ifndef UPACKAGE_NAME
+#define UPACKAGE_NAME Unreal
+#endif
+
 #include "SDL2/SDL.h"
 #ifdef PLATFORM_WIN32
 #include <windows.h>

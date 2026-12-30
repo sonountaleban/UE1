@@ -48,7 +48,7 @@ enum ETcpLinkState
 class IPDRV_API ATcpLink : public AInfo
 {
 public:
-    CHAR URL[80];
+    CHAR URL[80] GCC_PACK(4);
     BYTE IP[4];
     INT Port;
     FLOAT KeepaliveSeconds;
@@ -61,7 +61,7 @@ public:
     DWORD bSocketInitialized:1;
     DWORD bSocketBound:1;
     DWORD bWSAInitialized:1;
-    BYTE LinkState;
+    BYTE LinkState GCC_PACK(4);
     BYTE LinkMode;
     void execGetIPByName( FFrame& Stack, BYTE*& Result );
     void execEncrypt( FFrame& Stack, BYTE*& Result );

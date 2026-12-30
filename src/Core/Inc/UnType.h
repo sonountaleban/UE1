@@ -300,7 +300,7 @@ class CORE_API UObjectProperty : public UProperty
 	}
 	void Link( FArchive& Ar, UProperty* Prev )
 	{
-		Offset = Align( GetParentStruct()->PropertiesSize, sizeof(UObject*) );
+		Offset = Align( GetParentStruct()->PropertiesSize, sizeof(INT) );
 	}
 	UBOOL Identical( const void* A, const void* B ) const
 	{

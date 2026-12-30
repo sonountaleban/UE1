@@ -10,6 +10,9 @@
 	Unreal engine.
 -----------------------------------------------------------------------------*/
 
+// Members mirrored in UnrealScript are laid out with 4-byte alignment, as in the script classes.
+#pragma pack(push,4)
+
 class ENGINE_API UEngine : public USubsystem
 {
 	DECLARE_ABSTRACT_CLASS(UEngine,USubsystem,CLASS_Config|CLASS_Transient)
@@ -57,6 +60,7 @@ class ENGINE_API UEngine : public USubsystem
 	// Temporary!!
 	virtual int edcamMode( UViewport* Viewport ) {return 0;}
 };
+#pragma pack(pop)
 
 /*-----------------------------------------------------------------------------
 	The End.

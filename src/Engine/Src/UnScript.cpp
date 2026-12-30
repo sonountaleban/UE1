@@ -1945,7 +1945,7 @@ void AActor::ProcessState( FLOAT DeltaSeconds )
 			uclock(GScriptCycles);
 
 		// Create a work area for UnrealScript.
-		BYTE Buffer[MAX_CONST_SIZE], *Addr;
+		BYTE Buffer[MAX_STRING_CONST_SIZE], *Addr;
 		*(FLOAT*)Buffer = DeltaSeconds;
 
 		// If a latent action is in progress, update it.

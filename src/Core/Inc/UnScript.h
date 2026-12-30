@@ -174,6 +174,21 @@ enum EPollSlowFuncs
 };
 
 /*-----------------------------------------------------------------------------
+	Object references in bytecode.
+-----------------------------------------------------------------------------*/
+
+// Packages were compiled with 4-byte object references and their jump offsets
+// depend on that. On 64-bit the slot stays 4 bytes and holds the object's index.
+inline UObject* appGetScriptObject( const BYTE* Code )
+{
+#ifdef PLATFORM_64BIT
+	return GObj.GetIndexedObject( *(const INT*)Code );
+#else
+	return *(UObject* const*)Code;
+#endif
+}
+
+/*-----------------------------------------------------------------------------
 	Intrinsic functions.
 -----------------------------------------------------------------------------*/
 
@@ -198,6 +213,7 @@ BYTE CORE_API GRegisterIntrinsic( int iIntrinsic, void* Func );
 //
 // Macros for grabbing parameters for intrinsic functions.
 //
+#define P_HAS_PARM                  (*Stack.Code!=EX_EndFunctionParms && *Stack.Code!=EX_Nothing)
 #define P_GET_INT(var)              INT           var;   {INT *Ptr=&var;       Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
 #define P_GET_INT_OPT(var,def)      INT       var=def;   {INT *Ptr=&var;       Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
 #define P_GET_INT_REF(var)          INT   a##var=0,*var=&a##var;              {Stack.Step( Stack.Object, *(BYTE**)&var );          }
@@ -213,8 +229,8 @@ BYTE CORE_API GRegisterIntrinsic( int iIntrinsic, void* Func );
 #define P_GET_NAME(var)             FName         var;   {FName *Ptr=&var;     Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
 #define P_GET_NAME_OPT(var,def)     FName     var=def;   {FName *Ptr=&var;     Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
 #define P_GET_NAME_REF(var)         FName a##var=NAME_None,*var=&a##var;      {Stack.Step( Stack.Object, *(BYTE**)&var );          }
-#define P_GET_ACTOR(var)            AActor       *var;   {AActor **Ptr=&var;   Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
-#define P_GET_ACTOR_OPT(var,def)    AActor   *var=def;   {AActor **Ptr=&var;   Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
+#define P_GET_ACTOR(var)            AActor       *var=NULL; {AActor **Ptr=&var;   Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
+#define P_GET_ACTOR_OPT(var,def)    AActor   *var=def;   {if(P_HAS_PARM) var=NULL; AActor **Ptr=&var;   Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
 #define P_GET_ACTOR_REF(var)        AActor *a##var=NULL,**var=&a##var;        {Stack.Step( Stack.Object, *(BYTE**)&var );          }
 #define P_GET_VECTOR(var)           FVector       var;   {FVector *Ptr=&var;   Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
 #define P_GET_VECTOR_OPT(var,def)   FVector   var=def;   {FVector *Ptr=&var;   Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
@@ -222,8 +238,8 @@ BYTE CORE_API GRegisterIntrinsic( int iIntrinsic, void* Func );
 #define P_GET_ROTATOR(var)          FRotator      var;   {FRotator *Ptr=&var; Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
 #define P_GET_ROTATOR_OPT(var,def)  FRotator  var=def;   {FRotator *Ptr=&var; Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
 #define P_GET_ROTATOR_REF(var)      FRotator  a##var(0,0,0),*var=&a##var;     {Stack.Step( Stack.Object, *(BYTE**)&var );          }
-#define P_GET_OBJECT(cls,var)       cls          *var;   {cls**Ptr=&var;       Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
-#define P_GET_OBJECT_OPT(var,def)   UObject*var=def;     {UObject**Ptr=&var;   Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
+#define P_GET_OBJECT(cls,var)       cls          *var=NULL; {cls**Ptr=&var;       Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
+#define P_GET_OBJECT_OPT(var,def)   UObject*var=def;     {if(P_HAS_PARM) var=NULL; UObject**Ptr=&var;   Stack.Step( Stack.Object, *(BYTE**)&Ptr ); var=*Ptr;}
 #define P_GET_OBJECT_REF(var)       UObject*a##var=NULL,**var=&a##var;        {Stack.Step( Stack.Object, *(BYTE**)&var );          }
 #define P_GET_STRING(var)           CHAR var##T[MAX_STRING_CONST_SIZE], *var=var##T; {Stack.Step( Stack.Object,*(BYTE**)&var);     }
 #define P_GET_STRING_OPT(var,def)   CHAR var##T[MAX_STRING_CONST_SIZE]=def, *var=var##T; {Stack.Step( Stack.Object,*(BYTE**)&var); }
@@ -239,7 +255,7 @@ BYTE CORE_API GRegisterIntrinsic( int iIntrinsic, void* Func );
 //
 #define PRE_ITERATOR \
 	INT wEndOffset = Stack.ReadWord(); \
-	BYTE B=0, *Addr, Buffer[MAX_CONST_SIZE]; \
+	BYTE B=0, *Addr, Buffer[MAX_STRING_CONST_SIZE]; \
 	BYTE *StartCode = Stack.Code; \
 	do {
 #define POST_ITERATOR \
@@ -271,6 +287,12 @@ inline void FFrame::Step( UObject* Context, BYTE*& Result )
 	BYTE B = *Code++;
 	(Context->*GIntrinsics[B])( *this, Result );
 	unguardSlow;
+}
+inline UObject* FFrame::ReadObject()
+{
+	UObject* Result = appGetScriptObject( Code );
+	Code += sizeof(INT);
+	return Result;
 }
 inline INT FFrame::ReadInt()
 {

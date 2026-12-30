@@ -2,7 +2,7 @@
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/Core.cpp
 	"CorePrivate.h"
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Src/CorePrivate.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Core/Src/CorePrivate.h
 	"Core.h"
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/Core.h
@@ -48,7 +48,7 @@
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnArc.h
 
-1798245238 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnTemplate.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnTemplate.h
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnName.h
 
@@ -56,17 +56,17 @@
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnPlatfm.h
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnStack.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnStack.h
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnObjBas.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnObjBas.h
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnCorObj.h
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnClass.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnClass.h
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnType.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnType.h
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnScript.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnScript.h
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnCache.h
 
@@ -80,19 +80,19 @@
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Inc/UnStaticExports.h
 
-1798244294 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnCache.cpp
+1798245238 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnCache.cpp
 	"CorePrivate.h"
 
-1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnClass.cpp
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnClass.cpp
 	"CorePrivate.h"
 
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnConfig.cpp
 	"CorePrivate.h"
 
-1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnCorSc.cpp
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnCorSc.cpp
 	"CorePrivate.h"
 
-1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnFile.cpp
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnFile.cpp
 	"CorePrivate.h"
 	<math.h>
 	<float.h>
@@ -108,7 +108,8 @@
 	<fcntl.h>
 	<sys/stat.h>
 
-1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnGUID.cpp
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnGUID.cpp
+	<stdint.h>
 	<stdlib.h>
 	<string.h>
 	<sys/types.h>
@@ -126,7 +127,7 @@
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnOutDev.cpp
 	"CorePrivate.h"
 
-1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnPlat.cpp
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnPlat.cpp
 	<vitasdk.h>
 	"SDL2/SDL.h"
 	<direct.h>
@@ -152,7 +153,7 @@
 	<memory>
 	"Core.h"
 
-1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnProp.cpp
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnProp.cpp
 	"CorePrivate.h"
 
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnStaticExports.cpp
@@ -165,16 +166,16 @@
 	<pthread.h>
 	"CorePrivate.h"
 
-1798244341 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnObj.cpp
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnObj.cpp
 	"CorePrivate.h"
 	"UnLinker.h"
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnLinker.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Core/Src/UnLinker.h
 
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/Engine.cpp
 	"EnginePrivate.h"
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/EnginePrivate.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/EnginePrivate.h
 	"Engine.h"
 	"UnPath.h"
 	"UnCon.h"
@@ -207,7 +208,7 @@
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnObj.h
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnTex.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnTex.h
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnPrim.h
 
@@ -246,11 +247,11 @@
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnPlayer.h
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnEngine.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnEngine.h
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnGame.h
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnCamera.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnCamera.h
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Inc/UnMesh.h
 
@@ -262,7 +263,7 @@
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/UnPath.h
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/UnCon.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/UnCon.h
 
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/UnActCol.cpp
 	"EnginePrivate.h"
@@ -350,7 +351,7 @@
 	"EnginePrivate.h"
 	"UnNet.h"
 
-1798244408 source:/home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/UnIn.cpp
+1798245238 source:/home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/UnIn.cpp
 	"EnginePrivate.h"
 
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/UnMath.cpp
@@ -401,7 +402,7 @@
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/UnRoute.cpp
 	"EnginePrivate.h"
 
-1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/UnScript.cpp
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/Engine/Src/UnScript.cpp
 	"EnginePrivate.h"
 	"UnRender.h"
 	"UnNet.h"
@@ -419,7 +420,7 @@
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Fire/Src/UnFractal.cpp
 	"FractalPrivate.h"
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Fire/Src/FractalPrivate.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Fire/Src/FractalPrivate.h
 	"Engine.h"
 
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/glad/glad.c
@@ -440,7 +441,7 @@
 	"IpDrvPrivate.h"
 	"IpDrvClasses.h"
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/IpDrv/Src/IpDrvPrivate.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/IpDrv/Src/IpDrvPrivate.h
 	<windows.h>
 	<winsock.h>
 	<unistd.h>
@@ -460,7 +461,7 @@
 
 1785431829 /home/peppe/Documents/Programmi_C/UE1/src/IpDrv/Src/UnSocket.h
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/IpDrv/Inc/IpDrvClasses.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/IpDrv/Inc/IpDrvClasses.h
 	"ATcpLink.h"
 	"AUdpLink.h"
 
@@ -483,11 +484,11 @@
 	"glad.h"
 	"NOpenGLDrvPrivate.h"
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/NOpenGLDrv/NOpenGLDrvPrivate.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/NOpenGLDrv/NOpenGLDrvPrivate.h
 	"glad.h"
 	"RenderPrivate.h"
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/Render/Inc/RenderPrivate.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/Render/Inc/RenderPrivate.h
 	"Engine.h"
 	"UnRender.h"
 	"Amd3d.h"
@@ -503,14 +504,14 @@
 	"NSDLDrv.h"
 	"UnRender.h"
 
-1785431829 /home/peppe/Documents/Programmi_C/UE1/src/NSDLDrv/Inc/NSDLDrv.h
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/NSDLDrv/Inc/NSDLDrv.h
 	"Engine.h"
 	"SDL2/SDL.h"
 
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/NSDLDrv/Src/NSDLDrv.cpp
 	"NSDLDrv.h"
 
-1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/NSDLDrv/Src/NSDLViewport.cpp
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/NSDLDrv/Src/NSDLViewport.cpp
 	<string.h>
 	<ctype.h>
 	"NSDLDrv.h"
@@ -540,11 +541,32 @@
 1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Render/Src/UnTest.cpp
 	"RenderPrivate.h"
 
-1785431829 source:/home/peppe/Documents/Programmi_C/UE1/src/Unreal/Src/SDLLaunch.cpp
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/Unreal/Src/SDLLaunch.cpp
 	"SDL2/SDL.h"
 	<windows.h>
 	<vitasdk.h>
 	<vitaGL.h>
 	<unistd.h>
 	"Engine.h"
+
+1798632477 source:/home/peppe/Documents/Programmi_C/UE1/src/NOpenALDrv/NOpenALDrv.cpp
+	<stdlib.h>
+	"AL/al.h"
+	"AL/alc.h"
+	"AL/alext.h"
+	"AL/efx.h"
+	"AL/efx-presets.h"
+	"xmp.h"
+	"NOpenALDrvPrivate.h"
+	"UnRender.h"
+
+1798632477 /home/peppe/Documents/Programmi_C/UE1/src/NOpenALDrv/NOpenALDrvPrivate.h
+	"AL/al.h"
+	"AL/alc.h"
+	"xmp.h"
+	"Engine.h"
+
+1798245238 source:/home/peppe/Documents/Programmi_C/UE1/src/Render/Src/UnLight.cpp
+	"RenderPrivate.h"
+	<math.h>
 

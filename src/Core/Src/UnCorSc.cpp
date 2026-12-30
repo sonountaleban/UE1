@@ -202,7 +202,7 @@ void UObject::execLocalVariable( FFrame& Stack, BYTE*& Result )
 
 	debug(Stack.Object==this);
 	debug(Stack.Locals!=NULL);
-	GProperty = ((UProperty*)Stack.ReadInt());
+	GProperty = (UProperty*)Stack.ReadObject();
 	Result = Stack.Locals + GProperty->Offset;
 
 	unguardexecSlow;
@@ -213,7 +213,7 @@ void UObject::execInstanceVariable( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execInstanceVariable);
 
-	GProperty = (UProperty*)Stack.ReadInt();
+	GProperty = (UProperty*)Stack.ReadObject();
 	Result = (BYTE*)this + GProperty->Offset;
 
 	unguardexecSlow;
@@ -224,7 +224,7 @@ void UObject::execDefaultVariable( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execDefaultVariable);
 
-	GProperty = (UProperty*)Stack.ReadInt();
+	GProperty = (UProperty*)Stack.ReadObject();
 	Result = &GetClass()->Defaults(GProperty->Offset);
 
 	unguardexecSlow;
@@ -236,7 +236,7 @@ void UObject::execClassContext( FFrame& Stack, BYTE*& Result )
 	guard(UObject::execClassContext);
 
 	// Get class expression.
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 
 	// Execute expression in class context.
@@ -266,7 +266,7 @@ void UObject::execArrayElement( FFrame& Stack, BYTE*& Result )
 	guardSlow(UObject::execArrayElement);
 
 	// Get array index expression.
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 
 	// Get base element.
@@ -295,7 +295,7 @@ void UObject::execBoolVariable( FFrame& Stack, BYTE*& Result )
 	// Get bool variable.
 	GBoolAddr = NULL;
 	BYTE B = *Stack.Code++;
-	UBoolProperty* Property = *(UBoolProperty**)Stack.Code;
+	UBoolProperty* Property = (UBoolProperty*)appGetScriptObject( Stack.Code );
 	(this->*GIntrinsics[B])( Stack, *(BYTE**)&GBoolAddr );
 	GProperty = Property;
 
@@ -330,7 +330,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_Nothing, execNothing );
 
 void UObject::execIntrinsicParm( FFrame& Stack, BYTE*& Result )
 {
-	Result = Stack.Locals + ((UProperty*)Stack.ReadInt())->Offset;
+	Result = Stack.Locals + ((UProperty*)Stack.ReadObject())->Offset;
 }
 AUTOREGISTER_INTRINSIC( UObject, EX_IntrinsicParm, execIntrinsicParm );
 
@@ -369,7 +369,7 @@ void UObject::execSwitch( FFrame& Stack, BYTE*& Result )
 	BYTE bSize = *Stack.Code++;
 
 	// Get switch expression.
-	BYTE SwitchBuffer[MAX_CONST_SIZE], *SwitchVal=SwitchBuffer;
+	BYTE SwitchBuffer[MAX_STRING_CONST_SIZE]={0}, *SwitchVal=SwitchBuffer;
 	Stack.Step( Stack.Object, SwitchVal );
 
 	// Check each case clause till we find a match.
@@ -385,7 +385,7 @@ void UObject::execSwitch( FFrame& Stack, BYTE*& Result )
 			break;
 
 		// Get case expression.
-		BYTE Buffer[MAX_STRING_CONST_SIZE], *Val=Buffer;
+		BYTE Buffer[MAX_STRING_CONST_SIZE]={0}, *Val=Buffer;
 		Stack.Step( Stack.Object, Val );
 
 		// Compare.
@@ -435,7 +435,7 @@ void UObject::execJumpIfNot( FFrame& Stack, BYTE*& Result )
 	INT wOffset = Stack.ReadWord();
 
 	// Get boolean test value.
-	BYTE Buffer[MAX_CONST_SIZE], *Val=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Val=Buffer;
 	Stack.Step( Stack.Object, Val );
 
 	// Jump if false.
@@ -454,7 +454,7 @@ void UObject::execAssert( FFrame& Stack, BYTE*& Result )
 	INT wLine = Stack.ReadWord();
 
 	// Get boolean assert value.
-	BYTE Buffer[MAX_CONST_SIZE], *Val=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Val=Buffer;
 	Stack.Step( Stack.Object, Val );
 
 	// Check it.
@@ -514,7 +514,7 @@ void UObject::execContext( FFrame& Stack, BYTE*& Result )
 	guardSlow(UObject::execContext);
 
 	// Get actor variable.
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( this, Addr );
 
 	// Execute or skip the following expression in the actor's context.
@@ -558,7 +558,7 @@ void UObject::execFinalFunction( FFrame& Stack, BYTE*& Result )
 	guardSlow(UObject::execFinalFunction);
 
 	// Call the final function.
-	CallFunction( Stack, Result, (UFunction*)Stack.ReadInt() );
+	CallFunction( Stack, Result, (UFunction*)Stack.ReadObject() );
 
 	unguardexecSlow;
 }
@@ -584,15 +584,14 @@ void UObject::execStructCmpEq( FFrame& Stack, BYTE*& Result )
 	guardSlow(UObject::execStructCmpEq);
 
 	// Get struct.
-	UStruct* Struct = *(UStruct**)Stack.Code;
-	Stack.Code += sizeof(UStruct*);
+	UStruct* Struct = (UStruct*)Stack.ReadObject();
 
 	// Get first expression.
-	BYTE Buffer1[255], *Addr1=Buffer1;
+	BYTE Buffer1[255]={0}, *Addr1=Buffer1;
 	Stack.Step( this, Addr1 );
 
 	// Get second expression.
-	BYTE Buffer2[255], *Addr2=Buffer2;
+	BYTE Buffer2[255]={0}, *Addr2=Buffer2;
 	Stack.Step( this, Addr2 );
 
 	// Compare.
@@ -607,15 +606,14 @@ void UObject::execStructCmpNe( FFrame& Stack, BYTE*& Result )
 	guardSlow(UObject::execStructCmpNe);
 
 	// Get struct.
-	UStruct* Struct = *(UStruct**)Stack.Code;
-	Stack.Code += sizeof(UStruct*);
+	UStruct* Struct = (UStruct*)Stack.ReadObject();
 
 	// Get first expression.
-	BYTE Buffer1[MAX_STRING_CONST_SIZE], *Addr1=Buffer1;
+	BYTE Buffer1[MAX_STRING_CONST_SIZE]={0}, *Addr1=Buffer1;
 	Stack.Step( this, Addr1 );
 
 	// Get second expression.
-	BYTE Buffer2[MAX_STRING_CONST_SIZE], *Addr2=Buffer2;
+	BYTE Buffer2[MAX_STRING_CONST_SIZE]={0}, *Addr2=Buffer2;
 	Stack.Step( this, Addr2 );
 
 	// Compare.
@@ -630,14 +628,19 @@ void UObject::execStructMember( FFrame& Stack, BYTE*& Result )
 	guardSlow(UObject::execStructMember);
 
 	// Get structure element.
-	UProperty* Property = (UProperty*)Stack.ReadInt();
+	UProperty* Property = (UProperty*)Stack.ReadObject();
 
 	// Get struct expression.
-	BYTE Buffer[255], *Addr = Result ? Buffer : NULL;
+	BYTE Buffer[255]={0}, *Addr = Result ? Buffer : NULL;
 	Stack.Step( this, Addr );
 
 	// Set result.
-	Result = Addr ? Addr+Property->Offset : NULL;
+	if( Addr==Buffer && Property->ArrayDim==1 )
+	{
+		// The struct is a temporary in our stack frame, so copy the member out.
+		appMemcpy( Result, Addr+Property->Offset, Property->GetSize() );
+	}
+	else Result = Addr ? Addr+Property->Offset : NULL;
 	GProperty = Property;
 
 	unguardexecSlow;
@@ -677,7 +680,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_StringConst, execStringConst );
 void UObject::execObjectConst( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execObjectConst);
-	*(UObject**)Result = (UObject*)Stack.ReadInt();
+	*(UObject**)Result = Stack.ReadObject();
 	unguardexecSlow;
 }
 AUTOREGISTER_INTRINSIC( UObject, EX_ObjectConst, execObjectConst );
@@ -773,10 +776,10 @@ void UObject::execDynamicCast( FFrame& Stack, BYTE*& Result )
 	guardSlow(UObject::execDynamicCast);
 
 	// Get destination class of dynamic actor class.
-	UClass* Class = (UClass *)Stack.ReadInt();
+	UClass* Class = (UClass*)Stack.ReadObject();
 
 	// Compile actor expression.
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 
 	UObject* Castee = *(UObject**)Addr;
@@ -791,10 +794,10 @@ void UObject::execMetaCast( FFrame& Stack, BYTE*& Result )
 	guardSlow(UObject::execMetaCast);
 
 	// Get destination class of dynamic actor class.
-	UClass* MetaClass = (UClass*)Stack.ReadInt();
+	UClass* MetaClass = (UClass*)Stack.ReadObject();
 
 	// Compile actor expression.
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 
 	UObject* Castee = *(UObject**)Addr;
@@ -807,7 +810,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_MetaCast, execMetaCast );
 void UObject::execByteToInt( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execByteToInt);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(INT*)Result = *(BYTE*)Addr;
 	unguardexecSlow;
@@ -817,7 +820,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_ByteToInt, execByteToInt );
 void UObject::execByteToBool( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execByteToBool);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(DWORD*)Result = *(BYTE*)Addr ? 1 : 0;
 	unguardexecSlow;
@@ -827,7 +830,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_ByteToBool, execByteToBool );
 void UObject::execByteToFloat( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execByteToFloat);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(FLOAT*)Result = *(BYTE*)Addr;
 	unguardexecSlow;
@@ -837,7 +840,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_ByteToFloat, execByteToFloat );
 void UObject::execByteToString( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execByteToString);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	appSprintf( (char*)Result, "%i", *(BYTE*)Addr );
 	unguardexecSlow;
@@ -847,10 +850,9 @@ AUTOREGISTER_INTRINSIC( UObject, EX_ByteToString, execByteToString );
 void UObject::execIntToByte( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execIntToByte);
-	BYTE Buffer[MAX_CONST_SIZE];
-	Result = Buffer;
-	Stack.Step( Stack.Object, Result );
-	*(BYTE*)Result = *(INT*)Result;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
+	Stack.Step( Stack.Object, Addr );
+	*(BYTE*)Result = *(INT*)Addr;
 	unguardexecSlow;
 }
 AUTOREGISTER_INTRINSIC( UObject, EX_IntToByte, execIntToByte );
@@ -858,7 +860,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_IntToByte, execIntToByte );
 void UObject::execIntToBool( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execIntToBool);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(INT*)Result = *(INT*)Addr ? 1 : 0;
 	unguardexecSlow;
@@ -868,7 +870,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_IntToBool, execIntToBool );
 void UObject::execIntToFloat( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execIntToFloat);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(FLOAT*)Result = *(INT*)Addr;
 	unguardexecSlow;
@@ -879,7 +881,7 @@ void UObject::execIntToString( FFrame& Stack, BYTE*& Result )
 {
 	// Safe because integers can't overflow maximum size of 16 characters.
 	guardSlow(UObject::execIntToString);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	appSprintf( (char*)Result, "%i", *(INT*)Addr );
 	unguardexecSlow;
@@ -889,7 +891,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_IntToString, execIntToString );
 void UObject::execBoolToByte( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execBoolToByte);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(BYTE*)Result = *(DWORD*)Addr & 1;
 	unguardexecSlow;
@@ -899,7 +901,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_BoolToByte, execBoolToByte );
 void UObject::execBoolToInt( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execBoolToInt);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(INT*)Result = *(DWORD*)Addr & 1;
 	unguardexecSlow;
@@ -909,7 +911,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_BoolToInt, execBoolToInt );
 void UObject::execBoolToFloat( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execBoolToFloat);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(FLOAT*)Result = *(DWORD*)Addr & 1;
 	unguardexecSlow;
@@ -919,7 +921,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_BoolToFloat, execBoolToFloat );
 void UObject::execBoolToString( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execBoolToString);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	appStrcpy( (char*)Result, (*(DWORD*)Addr&1) ? "True" : "False" );
 	unguardexecSlow;
@@ -929,7 +931,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_BoolToString, execBoolToString );
 void UObject::execFloatToByte( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execFloatToByte);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(BYTE*)Result = *(FLOAT*)Addr;
 	unguardexecSlow;
@@ -939,7 +941,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_FloatToByte, execFloatToByte );
 void UObject::execFloatToInt( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execFloatToInt);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(INT*)Result = *(FLOAT*)Addr;
 	unguardexecSlow;
@@ -949,7 +951,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_FloatToInt, execFloatToInt );
 void UObject::execFloatToBool( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execFloatToBool);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(DWORD*)Result = *(FLOAT*)Addr!=0.0 ? 1 : 0;
 	unguardexecSlow;
@@ -959,7 +961,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_FloatToBool, execFloatToBool );
 void UObject::execFloatToString( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execFloatToString);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	appSprintf((char*)Result,"%.2f",*(FLOAT*)Addr);
 	unguardexecSlow;
@@ -969,7 +971,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_FloatToString, execFloatToString );
 void UObject::execObjectToBool( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execObjectToBool);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(DWORD*)Result = *(UObject**)Addr!=NULL;
 	unguardexecSlow;
@@ -979,7 +981,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_ObjectToBool, execObjectToBool );
 void UObject::execObjectToString( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execObjectToString);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	appStrcpy((char*)Result, *(UObject**)Addr ? (*(UObject**)Addr)->GetName() : "None");
 	unguardexecSlow;
@@ -989,7 +991,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_ObjectToString, execObjectToString );
 void UObject::execNameToBool( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execNameToBool);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	*(DWORD*)Result = *(FName*)Addr!=NAME_None ? 1 : 0;
 	unguardexecSlow;
@@ -999,7 +1001,7 @@ AUTOREGISTER_INTRINSIC( UObject, EX_NameToBool, execNameToBool );
 void UObject::execNameToString( FFrame& Stack, BYTE*& Result )
 {
 	guardSlow(UObject::execNameToString);
-	BYTE Buffer[MAX_CONST_SIZE], *Addr=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Addr=Buffer;
 	Stack.Step( Stack.Object, Addr );
 	appStrcpy( (char*)Result, **(FName*)Addr );
 	unguardexecSlow;

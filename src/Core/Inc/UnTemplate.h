@@ -93,7 +93,7 @@ template< class T > void LittleEndianRef( T& Val )
 // Offset of a struct member.
 #ifdef PLATFORM_64BIT
 #define STRUCT_OFFSET( struc, member ) \
-	( (uintptr_t)&((struc*)NULL)->member )
+	( (int)(uintptr_t)&((struc*)NULL)->member )
 #else
 #define STRUCT_OFFSET( struc, member ) \
 	( (int)&((struc*)NULL)->member )

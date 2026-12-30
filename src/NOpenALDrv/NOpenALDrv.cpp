@@ -369,7 +369,7 @@ void UNOpenALAudioSubsystem::RegisterSound( USound* Sound )
 
 	alBufferData( Buf, Format, (const void*)WaveInfo.SampleDataStart, WaveInfo.SampleDataSize, *WaveInfo.pSamplesPerSec );
 
-	Sound->Handle = (void*)Buf;
+	Sound->Handle = (void*)(size_t)Buf;
 	Sound->Looping = ( WaveInfo.SampleLoopsNum != 0 ); // the only indication of looping in this version of UE1
 
 	if( !GIsEditor )
@@ -386,7 +386,7 @@ void UNOpenALAudioSubsystem::UnregisterSound( USound* Sound )
 
 	if( Sound->Handle )
 	{
-		ALuint Buf = (ALuint)Sound->Handle;
+		ALuint Buf = (ALuint)(size_t)Sound->Handle;
 		check( alIsBuffer( Buf ) );
 
 		for( INT i = 0; i < MAX_SOURCES; ++i )
@@ -521,7 +521,7 @@ UBOOL UNOpenALAudioSubsystem::PlaySound( AActor* Actor, INT Id, USound* Sound, F
 	if( !Voice || !Sound || !Sound->Handle )
 		return false;
 
-	ALuint Buf = (ALuint)Sound->Handle;
+	ALuint Buf = (ALuint)(size_t)Sound->Handle;
 	check( alIsBuffer( Buf ) );
 
 	Voice->Id = Id;
@@ -997,7 +997,7 @@ void UNOpenALAudioSubsystem::StartMusicThread()
 	// This isn't an atomic because we only set it before the thread starts and before we wait on it to join.
 	MusicThreadRunning = true;
 
-	MusicThread = appThreadSpawn( MusicThreadProc, (void*)this, "MusicThread", true, nullptr );
+	MusicThread = appThreadSpawn( MusicThreadProc, (void*)this, "MusicThread", false, nullptr );
 	check(MusicThread);
 
 	unguard;

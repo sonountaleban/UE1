@@ -9,6 +9,9 @@
 	UConsole definition.
 ------------------------------------------------------------------------------*/
 
+// Members mirrored in UnrealScript are laid out with 4-byte alignment, as in the script classes.
+#pragma pack(push,4)
+
 //
 // Viewport console.
 //
@@ -104,6 +107,7 @@ private:
 	UTexture*	Border;
     DWORD bNoStuff:1 GCC_PACK(4);
 };
+#pragma pack(pop)
 
 /*------------------------------------------------------------------------------
 	The End.

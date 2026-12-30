@@ -510,6 +510,9 @@ class CORE_API UObject : public FUnknown
 
 	// Friends.
 	friend class FObjectManager;
+#ifdef PLATFORM_64BIT
+	friend class UStruct;
+#endif
 
 private:
 	// Variables maintained by FObjectManager.

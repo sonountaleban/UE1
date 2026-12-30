@@ -323,6 +323,30 @@ UStruct::UStruct( UStruct* InSuperStruct )
 ,	FriendlyName( GetFName() )
 {}
 
+#ifdef PLATFORM_64BIT
+//
+// Script classes reserve room for C++-only pointers with ints. Widen those.
+//
+void UStruct::WidenPlaceholder( UProperty* Property )
+{
+	static const struct { const char *Owner, *Name; INT Bytes; } Slots[] =
+	{
+		{ "Object",       "ObjectInternal", STRUCT_OFFSET(UObject,Parent) }, // Vtable and private fields.
+		{ "Subsystem",    "ExecVtbl",       sizeof(void*) },
+		{ "Player",       "vfOut",          sizeof(void*) },
+		{ "Console",      "vtblOut",        sizeof(void*) },
+		{ "Canvas",       "FramePtr",       sizeof(void*) },
+		{ "DynamicArray", "Ptr",            sizeof(void*) },
+		{ "WaterTexture", "SourceFields",     sizeof(void*) },
+		{ "WetTexture",   "LocalSourceBitmap",sizeof(void*) },
+		{ "IceTexture",   "LocalSource",      sizeof(void*) },
+	};
+	for( INT i=0; i<ARRAY_COUNT(Slots); i++ )
+		if( appStricmp(Property->GetName(),Slots[i].Name)==0 && appStricmp(GetName(),Slots[i].Owner)==0 )
+			Property->ArrayDim = Slots[i].Bytes / sizeof(INT);
+}
+#endif
+
 //
 // Link offsets.
 //
@@ -342,6 +366,9 @@ void UStruct::LinkOffsets( FArchive& Ar )
 		UProperty* Property = Cast<UProperty>( Field );
 		if( Property && Field->GetParent()==this )
 		{
+#ifdef PLATFORM_64BIT
+			WidenPlaceholder( Property );
+#endif
 			Property->Link( Ar, Prev );
 			PropertiesSize = Property->Offset + Property->GetSize();
 			Prev = Property;
@@ -927,8 +954,25 @@ void UClass::Serialize( FArchive& Ar )
 	guard(UClass::Serialize);
 	UState::Serialize( Ar );
 
+	// Objects are allocated with the script size, so it must cover the C++ class.
+	// Player is expected to be short: its TravelItems is an empty script placeholder.
+	if( Ar.IsLoading() && NativeSize>GetPropertiesSize() )
+	{
+		if( appStricmp(GetName(),"Player")!=0 )
+			debugf( NAME_Warning, "Native class size mismatch: %s script=%i C++=%i", GetFullName(), GetPropertiesSize(), NativeSize );
+		SetPropertiesSize( NativeSize );
+	}
+
 	// Variables.
+#ifdef PLATFORM_64BIT
+	// Native record sizes come from this build, not from the 32-bit package.
+	INT NativeRecordSize = ClassRecordSize;
+#endif
 	Ar << ClassRecordSize << ClassFlags << ClassGuid;
+#ifdef PLATFORM_64BIT
+	if( Ar.IsLoading() && NativeRecordSize )
+		ClassRecordSize = NativeRecordSize;
+#endif
 	Ar << Dependencies << PackageImports;
 
 	// Defaults.
@@ -1022,6 +1066,7 @@ UClass::UClass
 	SetFlags( RF_Public | RF_Standalone | RF_Transient | RF_Intrinsic );
 
 	// Set info.
+	NativeSize			= InSize;
 	Constructor			= InConstructor;
 	ClassInitializer    = InClassInitializer;
 	ClassRecordSize		= InRecordSize;
@@ -1101,6 +1146,16 @@ EExprToken UStruct::SerializeExpr( INT& iCode, FArchive& Ar )
 	EExprToken Expr=(EExprToken)0;
 	guard(SerializeExpr);
 	#define XFER(T) {Ar << *(T*)&Script(iCode); iCode += sizeof(T); }
+#ifdef PLATFORM_64BIT
+	#define XFER_OBJECT(T) { \
+		T* Ref = NULL; \
+		if( !Ar.IsLoading() ) Ref = (T*)appGetScriptObject(&Script(iCode)); \
+		Ar << Ref; \
+		*(INT*)&Script(iCode) = Ref ? Ref->GetIndex() : INDEX_NONE; \
+		iCode += sizeof(INT); }
+#else
+	#define XFER_OBJECT(T) XFER(T*)
+#endif
 
 	// Get expr token.
 	XFER(BYTE);
@@ -1127,7 +1182,7 @@ EExprToken UStruct::SerializeExpr( INT& iCode, FArchive& Ar )
 		case EX_InstanceVariable:
 		case EX_DefaultVariable:
 		{
-			XFER(UProperty*);
+			XFER_OBJECT(UProperty);
 			break;
 		}
 		case EX_BoolVariable:
@@ -1150,7 +1205,7 @@ EExprToken UStruct::SerializeExpr( INT& iCode, FArchive& Ar )
 		}
 		case EX_IntrinsicParm:
 		{
-			XFER(UProperty*);
+			XFER_OBJECT(UProperty);
 			break;
 		}
 		case EX_ClassContext:
@@ -1177,7 +1232,7 @@ EExprToken UStruct::SerializeExpr( INT& iCode, FArchive& Ar )
 		}
 		case EX_FinalFunction:
 		{
-			XFER(UStruct*); // Stack node.
+			XFER_OBJECT(UStruct); // Stack node.
 			while( SerializeExpr( iCode, Ar ) != EX_EndFunctionParms ); // Parms.
 			break;
 		}
@@ -1198,7 +1253,7 @@ EExprToken UStruct::SerializeExpr( INT& iCode, FArchive& Ar )
 		}
 		case EX_ObjectConst:
 		{
-			XFER(UObject*);
+			XFER_OBJECT(UObject);
 			break;
 		}
 		case EX_NameConst:
@@ -1230,13 +1285,13 @@ EExprToken UStruct::SerializeExpr( INT& iCode, FArchive& Ar )
 		}
 		case EX_MetaCast:
 		{
-			XFER(UClass*);
+			XFER_OBJECT(UClass);
 			SerializeExpr( iCode, Ar );
 			break;
 		}
 		case EX_DynamicCast:
 		{
-			XFER(UClass*);
+			XFER_OBJECT(UClass);
 			SerializeExpr( iCode, Ar );
 			break;
 		}
@@ -1255,7 +1310,15 @@ EExprToken UStruct::SerializeExpr( INT& iCode, FArchive& Ar )
 		case EX_Switch:
 		{
 			XFER(BYTE); // Value size.
+#ifdef PLATFORM_64BIT
+			INT iSize = iCode-1, iExpr = iCode;
 			SerializeExpr( iCode, Ar ); // Switch expr.
+			if( Ar.IsLoading() && Script(iExpr)<=EX_DefaultVariable
+			&&	((UProperty*)appGetScriptObject(&Script(iExpr+1)))->IsA(UObjectProperty::StaticClass) )
+				Script(iSize) = sizeof(UObject*);
+#else
+			SerializeExpr( iCode, Ar ); // Switch expr.
+#endif
 			break;
 		}
 		case EX_Jump:
@@ -1320,14 +1383,14 @@ EExprToken UStruct::SerializeExpr( INT& iCode, FArchive& Ar )
 		case EX_StructCmpEq:
 		case EX_StructCmpNe:
 		{
-			XFER(UStruct*); // Struct.
+			XFER_OBJECT(UStruct); // Struct.
 			SerializeExpr( iCode, Ar ); // Left expr.
 			SerializeExpr( iCode, Ar ); // Right expr.
 			break;
 		}
 		case EX_StructMember:
 		{
-			XFER(UProperty*); // Property.
+			XFER_OBJECT(UProperty); // Property.
 			SerializeExpr( iCode, Ar ); // Inner expr.
 			break;
 		}
@@ -1373,8 +1436,52 @@ void UFunction::Serialize( FArchive& Ar )
 	if( FunctionFlags & FUNC_Net )
 		Ar << RepOffset;
 
+#ifdef PLATFORM_64BIT
+	if( Ar.IsLoading() )
+		RecalcParmSizes();
+#endif
+
 	unguard;
 }
+#ifdef PLATFORM_64BIT
+//
+// Packages record parameter sizes as the 32-bit script compiler laid them out.
+// Redo them with this build's property offsets, the same way the compiler does.
+//
+void UFunction::RecalcParmSizes()
+{
+	guard(UFunction::RecalcParmSizes);
+
+	// Totals used by ProcessEvent and replication.
+	ParmsSize = 0;
+	for( TFieldIterator<UProperty> It(this); It; ++It )
+	{
+		if( It->PropertyFlags & CPF_Parm )
+			ParmsSize = It->Offset + It->GetSize();
+		if( It->PropertyFlags & CPF_ReturnParm )
+			ReturnValueOffset = It->Offset;
+	}
+
+	// Per-parameter copy sizes stored after EX_BeginFunction.
+	if( Script.Num() && Script(0)==EX_BeginFunction )
+	{
+		INT iCode = 1;
+		for( TFieldIterator<UProperty> It(this); It && (It->PropertyFlags&(CPF_Parm|CPF_ReturnParm))==CPF_Parm; ++It )
+		{
+			INT Size = It->GetSize();
+			TFieldIterator<UProperty> Next(It);
+			++Next;
+			if( Next && (Next->PropertyFlags&(CPF_Parm|CPF_ReturnParm))==CPF_Parm )
+				Size = Next->Offset - It->Offset;
+			if( Size>255 )
+				appErrorf( "%s: parameter %s is too large for this build", GetFullName(), It->GetName() );
+			Script(iCode) = Size;
+			iCode += 2;
+		}
+	}
+	unguardobj;
+}
+#endif
 void UFunction::PostLoad()
 {
 	guard(UFunction::PostLoad);

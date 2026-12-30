@@ -147,6 +147,9 @@ class CORE_API UStruct : public UField
 	virtual UBOOL MergeBools() {return 1;}
 	virtual UStruct* GetInheritanceSuper() {return GetSuperStruct();}
 	virtual void LinkOffsets( FArchive& Ar );
+#ifdef PLATFORM_64BIT
+	void WidenPlaceholder( class UProperty* Property );
+#endif
 	virtual void SerializeBin( FArchive& Ar, BYTE* Data );
 	virtual void SerializeTaggedProperties( FArchive& Ar, BYTE* Data, UClass* DefaultsClass );
 	virtual void CleanupDestroyed( BYTE* Data );
@@ -288,6 +291,9 @@ class CORE_API UFunction : public UStruct
 	UStruct* GetInheritanceSuper() {return NULL;}
 
 	// UFunction interface.
+#ifdef PLATFORM_64BIT
+	void RecalcParmSizes();
+#endif
 	UFunction* GetSuperFunction() const
 	{
 		guardSlow(UFunction::GetSuperFunction);
@@ -394,6 +400,7 @@ class CORE_API UClass : public UState
 	FRepLink*			Reps;
 	void(*Constructor)(void*);
 	void(*ClassInitializer)(UClass*);
+	INT					NativeSize;		// sizeof the C++ class, 0 for script-only classes.
 
 	// Constructors.
 	UClass() {};

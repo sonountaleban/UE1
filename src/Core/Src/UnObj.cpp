@@ -1043,11 +1043,8 @@ void FObjectManager::PreRegister( UObject* InObject, FName InPackageName )
 	else
 	{
 		// Add to the autoregistry chain.
-#ifdef PLATFORM_64BIT
-        InObject->LinkerIndex = (uintptr_t)AutoRegister;
-#else
-        InObject->LinkerIndex = (INT)AutoRegister;
-#endif // PLATFORM_64BIT
+		// A pointer doesn't fit in LinkerIndex on 64-bit, so chain through HashNext.
+		InObject->HashNext = AutoRegister;
 		*(FName*)&InObject->Linker = InPackageName;
 		AutoRegister = InObject;
 	}
@@ -1133,7 +1130,8 @@ void FObjectManager::Init()
 	UObject* Next;
 	for( UObject* Object=AutoRegister; Object!=NULL; Object=Next )
 	{
-		Next = (UObject*)Object->LinkerIndex;
+		Next = Object->HashNext;
+		Object->HashNext = NULL;
 		Register( Object, *(FName*)&Object->Linker );
 		Object->Linker      = NULL;
 		Object->LinkerIndex = INDEX_NONE;
@@ -2517,6 +2515,7 @@ UObject* FObjectManager::AllocateObject
 	INT ClassSize = 0;
 	void (*Constructor)(void*) = NULL;
 	DWORD ClassFlags = 0;
+	INT NativeSize = 0;
 	if( !Obj )
 	{
 		// Create a new object.
@@ -2535,6 +2534,7 @@ UObject* FObjectManager::AllocateObject
 		{
 			Constructor = ((UClass*)Obj)->Constructor;
 			ClassFlags  = ((UClass*)Obj)->ClassFlags & CLASS_Abstract;
+			NativeSize  = ((UClass*)Obj)->NativeSize;
 		}
 		Index = Obj->Index;
 		Obj->~UObject();
@@ -2579,6 +2579,7 @@ UObject* FObjectManager::AllocateObject
 	{
 		((UClass*)Obj)->Constructor  = Constructor;
 		((UClass*)Obj)->ClassFlags  |= ClassFlags;
+		((UClass*)Obj)->NativeSize   = NativeSize;
 	}
 
 	// Success.

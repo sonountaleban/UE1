@@ -6,6 +6,11 @@
 		* Created by Tim Sweeney
 =============================================================================*/
 
+// Which package this file belongs to. CMake passes this; Code::Blocks gets it here.
+#ifndef UPACKAGE_NAME
+#define UPACKAGE_NAME Core
+#endif
+
 #ifdef PLATFORM_PSVITA
 #include <vitasdk.h>
 #endif

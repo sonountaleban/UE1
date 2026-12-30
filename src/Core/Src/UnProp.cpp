@@ -191,7 +191,7 @@ void UProperty::ExecLet( void* Var, FFrame& Stack )
 	guardSlow(UProperty::ExecLet);
 
 	// Assign value.
-	BYTE Buffer[MAX_CONST_SIZE], *Val=Buffer;
+	BYTE Buffer[MAX_STRING_CONST_SIZE]={0}, *Val=Buffer;
 	Stack.Step( Stack.Object, Val );
 	if( Var )
 		appMemcpy( Var, Val, GetElementSize() );
@@ -345,7 +345,7 @@ void UBoolProperty::ExecLet( void* Var, FFrame& Stack )
 
 	// Safely set the bool.
 	DWORD* BoolAddr = GBoolAddr;
-	BYTE Buffer[MAX_CONST_SIZE], *Val=Buffer;
+	BYTE Buffer[MAX_CONST_SIZE]={0}, *Val=Buffer;
 	Stack.Step( Stack.Object, Val );
 	if( BoolAddr )
 	{

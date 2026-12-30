@@ -770,6 +770,11 @@ UBOOL UNSDLViewport::TickInput()
 				CauseInputEvent( KeyMap[Ev.key.keysym.scancode], ( Ev.type == SDL_KEYDOWN ) ? IST_Press : IST_Release );
 				break;
 			case SDL_MOUSEBUTTONDOWN:
+				// Click in the window to capture the mouse. The automatic capture at startup runs
+				// before SDL has seen the pointer, so a windowed game would start without mouse look.
+				if( Client->CaptureMouse && !SDL_GetRelativeMouseMode() )
+					Client->Engine->MouseDelta( this, MOUSE_FirstHit, 0, 0 );
+				// Fall through.
 			case SDL_MOUSEBUTTONUP:
 				CauseInputEvent( MouseButtonMap[Ev.button.button], ( Ev.type == SDL_MOUSEBUTTONDOWN ) ? IST_Press : IST_Release );
 				break;

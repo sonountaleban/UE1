@@ -6,6 +6,11 @@ Revision history:
 	* Created by Tim Sweeney.
 =============================================================================*/
 
+// Which package this file belongs to. CMake passes this; Code::Blocks gets it here.
+#ifndef UPACKAGE_NAME
+#define UPACKAGE_NAME IpDrv
+#endif
+
 #ifdef PLATFORM_MSVC
 #pragma warning( disable : 4201 )
 #endif

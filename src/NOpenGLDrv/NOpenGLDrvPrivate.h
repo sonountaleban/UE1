@@ -2,6 +2,11 @@
 	Dependencies.
 ------------------------------------------------------------------------------------*/
 
+// Which package this file belongs to. CMake passes this; Code::Blocks gets it here.
+#ifndef UPACKAGE_NAME
+#define UPACKAGE_NAME NOpenGLDrv
+#endif
+
 #include "glad.h"
 #include "RenderPrivate.h"
 
