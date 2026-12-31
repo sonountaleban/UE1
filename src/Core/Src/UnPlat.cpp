@@ -51,7 +51,9 @@
 
 #include <stdlib.h>
 #include <string.h>
+#ifndef PLATFORM_AROS
 #include <malloc.h>
+#endif
 #include <stdio.h>
 #include <float.h>
 #include <time.h>
@@ -447,7 +449,7 @@ void appInit()
 	GetProcessWorkingSetSize( GetCurrentProcess(), &WsMin, &WsMax );
 	debugf( NAME_Init, "Working set: %X / %X", WsMin, WsMax );
 	//SetProcessWorkingSetSize( GetCurrentProcess(), 32*1024*1024, 64*1024*1024 );
- 
+
 	// Check Windows version.
 	OSVERSIONINFO Version; Version.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
 	GetVersionEx(&Version);
@@ -1170,7 +1172,7 @@ void appError( const char* Msg )
 		debugf( NAME_Critical, "Breaking debugger" );
 	}
 #ifdef PLATFORM_WIN32
-	DebugBreak(); 
+	DebugBreak();
 #else
 	__builtin_trap();
 #endif
@@ -1344,7 +1346,7 @@ UBOOL GetConfigInt
 )
 {
 	guard(GetConfigInt);
-    char Text[80]; 
+    char Text[80];
     if( GetConfigString( Section, Key, Text, sizeof(Text), Filename ) )
     {
 		Value = appAtoi(Text);
@@ -1366,7 +1368,7 @@ UBOOL GetConfigFloat
 )
 {
 	guard(GetConfigFloat);
-    char Text[80]; 
+    char Text[80];
     if( GetConfigString( Section, Key, Text, sizeof(Text), Filename ) )
     {
 		Value = appAtof(Text);
@@ -1388,7 +1390,7 @@ UBOOL GetConfigBool
 )
 {
 	guard(GetConfigBool);
-    char Text[80]; 
+    char Text[80];
     if( GetConfigString( Section, Key, Text, sizeof(Text), Filename ) )
     {
         if( stricmp(Text,"true")==0 )
@@ -1432,7 +1434,7 @@ void SetConfigString
 	guard(SetConfigString);
 	GConfigCache.SetString( Section, Key, Value, Filename );
 	unguard;
-}	
+}
 
 //
 // Write an integer to the profile.

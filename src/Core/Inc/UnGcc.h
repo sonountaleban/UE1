@@ -139,6 +139,13 @@ typedef double   DOUBLE; // 64-bit IEEE double.
 
 #ifndef PLATFORM_WIN32 // On Windows these are defined in minwindef.h.
 // Unsigned base types.
+#ifdef PLATFORM_AROS
+// AROS's <exec/types.h> declares BYTE as signed char, Unreal needs it unsigned.
+#define __typedef_BYTE   // if it isn't included yet: don't declare the AROS BYTE
+#define BYTE uint8_t     // if it already is: Unreal code uses this one anyway
+#else
+typedef uint8_t  BYTE;   // 8-bit  unsigned.
+#endif
 typedef uint8_t  BYTE;   // 8-bit  unsigned.
 typedef uint32_t DWORD;  // 32-bit unsigned.
 // Signed base types.

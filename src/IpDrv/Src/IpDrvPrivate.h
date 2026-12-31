@@ -21,6 +21,7 @@ Revision history:
 #else
 #include <unistd.h>
 #include <arpa/inet.h>
+#include <sys/socket.h>    // moved up: AROS's net/if.h needs it first
 #ifndef PLATFORM_PSVITA
 #include <net/if.h>
 #include <sys/ioctl.h>
@@ -28,7 +29,6 @@ Revision history:
 #include <netdb.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <sys/socket.h>
 #endif
 
 #include <stdlib.h>

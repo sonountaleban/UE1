@@ -43,7 +43,7 @@ UBOOL InitSockets( char* Error256 )
 			);
 			debugf( NAME_Init, "WinSock: %s", WSAData.szDescription );
 		}
-		else appSprintf( Error256, "WSAStartup failed (%s)", SocketError(Code) ); 
+		else appSprintf( Error256, "WSAStartup failed (%s)", SocketError(Code) );
 	}
 #else
 	GInitialized = 1;
@@ -149,7 +149,9 @@ const char* SocketError( INT Code )
 		case EISCONN:				return "EISCONN";
 		case ENOTCONN:				return "ENOTCONN";
 		case ESHUTDOWN:				return "ESHUTDOWN";
+#ifdef ETOOMANYREFS
 		case ETOOMANYREFS:			return "ETOOMANYREFS";
+#endif
 		case ETIMEDOUT:				return "ETIMEDOUT";
 		case ECONNREFUSED:			return "ECONNREFUSED";
 		case ELOOP:					return "ELOOP";
@@ -160,7 +162,9 @@ const char* SocketError( INT Code )
 		case EUSERS:				return "EUSERS";
 		case EDQUOT:				return "EDQUOT";
 		case ESTALE:				return "ESTALE";
+#ifdef EREMOTE
 		case EREMOTE:				return "EREMOTE";
+#endif
 #ifndef PLATFORM_PSVITA
 		case HOST_NOT_FOUND:		return "HOST_NOT_FOUND";
 		case TRY_AGAIN:				return "TRY_AGAIN";
