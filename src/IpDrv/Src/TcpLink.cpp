@@ -40,6 +40,12 @@ int InitWSAMain( ATcpLink *ATInst )
 			ATInst->bWSAInitialized = 1;
 		}
 	}
+#elif defined(PLATFORM_AROS)
+	// Open bsdsocket.library.
+	char Error[256];
+	if( !InitSockets( Error ) )
+		return 1;
+	ATInst->bWSAInitialized = 1;
 #else
 	ATInst->bWSAInitialized = 1;
 #endif
@@ -138,7 +144,7 @@ void ATcpLink::execGetIPByName( FFrame& Stack, BYTE*& Result )
 	appSprintf( IpAddr, "%s", Domain );
 	*(DWORD*)Result = 0;
 
-	if( Domain != NULL )
+	if( Domain != NULL && bWSAInitialized )
 	{
 		// Check for dotted IP address string
 		lAddr = inet_addr( Domain );

@@ -7,6 +7,10 @@
 
 #include "IpDrvPrivate.h"
 
+#ifdef PLATFORM_AROS
+static UBOOL ArosOpenSockets(); // At the end of this file.
+#endif
+
 /*----------------------------------------------------------------------------
 	Initialization.
 ----------------------------------------------------------------------------*/
@@ -45,6 +49,14 @@ UBOOL InitSockets( char* Error256 )
 		}
 		else appSprintf( Error256, "WSAStartup failed (%s)", SocketError(Code) );
 	}
+#elif defined(PLATFORM_AROS)
+	if( !ArosOpenSockets() )
+	{
+		appSprintf( Error256, "Can't open bsdsocket.library, is the TCP/IP stack running?" );
+		debugf( NAME_Init, "%s", Error256 );
+		return 0;
+	}
+	GInitialized = 1;
 #else
 	GInitialized = 1;
 #endif
@@ -116,7 +128,7 @@ const char* SocketError( INT Code )
 	}
 #else
 	if( Code == -1 )
-		Code = errno;
+		Code = WSAGetLastError();
 	switch( Code )
 	{
 		case EINTR:					return "EINTR";
@@ -210,6 +222,37 @@ void IpSetInt( in_addr& Addr, DWORD Ip )
 	Addr.s_addr = Ip;
 #endif
 }
+
+#ifdef PLATFORM_AROS
+/*----------------------------------------------------------------------------
+	AROS: bsdsocket.library.
+----------------------------------------------------------------------------*/
+
+// Keep this at the end of the file: <proto/exec.h> defines macros such as
+// Remove() and Insert() that clash with Unreal's own names.
+#define VOID void // UnGcc.h removes it, the AROS headers need it.
+#include <proto/exec.h>
+
+struct Library* SocketBase = NULL;
+
+static void ArosCloseSockets()
+{
+	if( SocketBase )
+		CloseLibrary( SocketBase );
+	SocketBase = NULL;
+}
+
+static UBOOL ArosOpenSockets()
+{
+	if( !SocketBase )
+	{
+		SocketBase = OpenLibrary( "bsdsocket.library", 4 );
+		if( SocketBase )
+			atexit( ArosCloseSockets );
+	}
+	return SocketBase!=NULL;
+}
+#endif
 
 /*----------------------------------------------------------------------------
 	The End.

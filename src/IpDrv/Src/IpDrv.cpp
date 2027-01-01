@@ -456,6 +456,11 @@ UBOOL UTcpNetDriver::Init( UBOOL Connect, FNetworkNotify* InNotify, FURL& URL, c
 		{
 			// Create thread to resolve the address.
 			GetServerConnection()->ResolveInfo = new FResolveInfo( *URL.Host );
+#ifdef PLATFORM_AROS
+			// A bsdsocket.library handle only works in the task that opened it,
+			// so look the name up right here instead.
+			ResolveThreadEntry( GetServerConnection()->ResolveInfo );
+#else
 			appThreadSpawn(
 				ResolveThreadEntry,
 				(void*)GetServerConnection()->ResolveInfo,
@@ -463,6 +468,7 @@ UBOOL UTcpNetDriver::Init( UBOOL Connect, FNetworkNotify* InNotify, FURL& URL, c
 				true,
 				&GetServerConnection()->ResolveInfo->ThreadId
 			);
+#endif
 		}
 
 		// Set socket URL.

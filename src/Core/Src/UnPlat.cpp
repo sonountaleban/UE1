@@ -345,7 +345,7 @@ void appOpenLog( const char* Fname )
 			strcpy( GLogFname, "Editor.log" );
 		Parse( appCmdLine(), "LOG=", GLogFname, ARRAY_COUNT(GLogFname) );
 	}
-	GLogFile = appFopen( GLogFname, "w+t" );
+	GLogFile = appFopen( GLogFname, "w+" );
 	if( GLogFile )
 	{
 		setvbuf( GLogFile, 0, _IONBF, 4096 );
@@ -353,7 +353,7 @@ void appOpenLog( const char* Fname )
 		appSprintf( Message, "Log file open, %s %s", _strdate(Date), _strtime(Time) );
 		debugf( NAME_Log, Message );
 	}
-	else debugf( NAME_Log, "Failed to open log" );
+	else perror( GLogFname );
 	unguard;
 }
 
@@ -1591,11 +1591,25 @@ CORE_API const char* appBaseDir()
 #elif defined(PLATFORM_SDL)
 		char* BasePath = SDL_GetBasePath();
 		appStrncpy( BaseDir, BasePath, sizeof(BaseDir) );
+#ifdef PLATFORM_AROS
+        // AROS's SDL2 leaves out the trailing slash. A bare volume ("Work:") needs none.
+		INT len = appStrlen(BaseDir);
+		if (len && BaseDir[len - 1] != '/' && BaseDir[len - 1] != ':')
+        {
+			appStrcat(BaseDir, "/");
+        }
+#endif
 		SDL_free( BasePath );
 #endif
 		// Fallback to CWD.
 		if ( !BaseDir[0] )
-			strcpy( BaseDir, "./" );
+        {
+#ifdef PLATFORM_AROS
+            strcpy( BaseDir, "PROGDIR:");
+#else
+            strcpy( BaseDir, "./" );
+#endif // PLATFORM_AROS
+        }
 	}
 
 	return BaseDir;

@@ -1,6 +1,5 @@
 #include <stdlib.h>
 
-#define AL_ALEXT_PROTOTYPES
 #include "AL/al.h"
 #include "AL/alc.h"
 #include "AL/alext.h"
@@ -10,6 +9,39 @@
 
 #include "NOpenALDrvPrivate.h"
 #include "UnRender.h"
+
+/*-----------------------------------------------------------------------------
+	EFX functions, used for reverb.
+-----------------------------------------------------------------------------*/
+
+// They are looked up at run time, as the EFX specification says to: not every
+// OpenAL library exports them for linking (AROS's openal.library doesn't).
+static LPALGENEFFECTS                 alGenEffects;
+static LPALDELETEEFFECTS              alDeleteEffects;
+static LPALEFFECTI                    alEffecti;
+static LPALEFFECTF                    alEffectf;
+static LPALEFFECTFV                   alEffectfv;
+static LPALGENAUXILIARYEFFECTSLOTS    alGenAuxiliaryEffectSlots;
+static LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots;
+static LPALAUXILIARYEFFECTSLOTI       alAuxiliaryEffectSloti;
+
+static UBOOL LoadEfxFunctions( ALCdevice* Device )
+{
+	if( !alcIsExtensionPresent( Device, ALC_EXT_EFX_NAME ) )
+		return 0;
+
+#define LOAD_EFX( Type, Func ) if( (Func = (Type)alGetProcAddress( #Func )) == NULL ) return 0;
+	LOAD_EFX( LPALGENEFFECTS,                 alGenEffects );
+	LOAD_EFX( LPALDELETEEFFECTS,              alDeleteEffects );
+	LOAD_EFX( LPALEFFECTI,                    alEffecti );
+	LOAD_EFX( LPALEFFECTF,                    alEffectf );
+	LOAD_EFX( LPALEFFECTFV,                   alEffectfv );
+	LOAD_EFX( LPALGENAUXILIARYEFFECTSLOTS,    alGenAuxiliaryEffectSlots );
+	LOAD_EFX( LPALDELETEAUXILIARYEFFECTSLOTS, alDeleteAuxiliaryEffectSlots );
+	LOAD_EFX( LPALAUXILIARYEFFECTSLOTI,       alAuxiliaryEffectSloti );
+#undef LOAD_EFX
+	return 1;
+}
 
 /*-----------------------------------------------------------------------------
 	Global implementation.
@@ -48,6 +80,7 @@ UNOpenALAudioSubsystem::UNOpenALAudioSubsystem()
 	DopplerFactor = 0.01f;
 	UseHRTF = true;
 	UseReverb = true;
+	ReverbEnabled = false;
 	MusicInterpolation = XMP_INTERP_LINEAR;
 }
 
@@ -116,7 +149,11 @@ UBOOL UNOpenALAudioSubsystem::Init()
 	}
 	NumFreeMusicBuffers = NUM_MUSIC_BUFFERS;
 
-	if( UseReverb )
+	ReverbEnabled = UseReverb && LoadEfxFunctions( Device );
+	if( UseReverb && !ReverbEnabled )
+		debugf( NAME_Init, "OpenAL has no EFX support, reverb is off" );
+
+	if( ReverbEnabled )
 	{
 		alGenEffects( 1, &ReverbEffect );
 		InitReverbEffect();
@@ -159,7 +196,7 @@ void UNOpenALAudioSubsystem::Destroy()
 		MusicCtx = NULL;
 	}
 
-	if (UseReverb)
+	if (ReverbEnabled)
 	{
 		alDeleteAuxiliaryEffectSlots(1, &ReverbSlot);
 		alDeleteEffects(1, &ReverbEffect);
@@ -207,7 +244,7 @@ void UNOpenALAudioSubsystem::ShutdownAfterError()
 		MusicCtx = NULL;
 		Music = NULL;
 	}
-	if (UseReverb)
+	if (ReverbEnabled)
 	{
 		alDeleteAuxiliaryEffectSlots(1, &ReverbSlot);
 		alDeleteEffects(1, &ReverbEffect);
@@ -469,7 +506,7 @@ void UNOpenALAudioSubsystem::UpdateVoice( INT Num, const ENVoiceOp Op )
 		}
 	}
 
-	if( UseReverb && Op == NVOP_Play )
+	if( ReverbEnabled && Op == NVOP_Play )
 		alSource3i( Source, AL_AUXILIARY_SEND_FILTER, (ALint)ReverbSlot, 0, AL_FILTER_NULL );
 
 	// Play or stop if needed.
@@ -659,7 +696,7 @@ void UNOpenALAudioSubsystem::Update( FPointRegion Region, FCoords& Listener )
 	alListenerfv( AL_ORIENTATION, ALOrientation );
 	ListenerCoords = Listener;
 
-	if( UseReverb )
+	if( ReverbEnabled )
 		UpdateReverb( Region );
 
 	// Start new ambient sounds if needed.

@@ -302,7 +302,7 @@ void UNSDLViewport::OpenWindow( void* InParentWindow, UBOOL Temporary, INT NewX,
 	{
 		// Create in-memory data.
 		ColorBytes = 2;
-		ScreenPointer = (BYTE*)appMalloc( 2 * NewX * NewY, "TemporaryViewportData" );	
+		ScreenPointer = (BYTE*)appMalloc( 2 * NewX * NewY, "TemporaryViewportData" );
 		hWnd = NULL;
 		debugf( NAME_Log, "Opened temporary viewport" );
 	}
@@ -385,6 +385,10 @@ void UNSDLViewport::OpenWindow( void* InParentWindow, UBOOL Temporary, INT NewX,
 		{
 			if( !GLCtx )
 			{
+#ifdef PLATFORM_AROS
+				// AROS's SDL2 only opens the real window when it's shown, and the GL context needs it.
+				SDL_ShowWindow( hWnd );
+#endif
 				GLCtx = SDL_GL_CreateContext( hWnd );
 				if( !GLCtx )
 				{
@@ -699,7 +703,7 @@ void UNSDLViewport::UpdateInput( UBOOL Reset )
 }
 
 //
-// If the cursor is currently being captured, stop capturing, clipping, and 
+// If the cursor is currently being captured, stop capturing, clipping, and
 // hiding it, and move its position back to where it was when it was initially
 // captured.
 //

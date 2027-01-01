@@ -126,7 +126,7 @@ static void PlatformPreInit()
 	SceUID Th = sceKernelCreateThread( "CallbackThread", CallbackThread, 0x10000100, 0x10000, 0, 0, nullptr );
 	if( Th >= 0 )
 		sceKernelStartThread( Th, 0, nullptr );
-	
+
 	vglSetParamBufferSize(6 * 1024 * 1024);
 	vglSetCircularPoolSize(3 * 1024 * 1024);
 	vglInitWithCustomThreshold( 0, 960, 544, VGL_MEM_THRESHOLD, 0, 0, 0, SCE_GXM_MULTISAMPLE_4X );
@@ -153,7 +153,7 @@ void HandleError()
 	GObj.ShutdownAfterError();
 	debugf( NAME_Exit, "Exiting due to exception" );
 	GErrorHist[ARRAY_COUNT(GErrorHist)-1]=0;
-	SDL_ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, LocalizeError("Critical"), GErrorHist, SDL_GetKeyboardFocus() );
+	SDL_ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, LocalizeError("Critical", "Window"), GErrorHist, SDL_GetKeyboardFocus() );
 }
 
 //

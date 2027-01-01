@@ -33,6 +33,13 @@ typedef char* LPSTR;
 #define WSATRY_AGAIN TRY_AGAIN
 #define WSAHOST_NOT_FOUND HOST_NOT_FOUND
 #define WSANO_DATA NO_ADDRESS
+#ifdef PLATFORM_AROS
+// Sockets belong to bsdsocket.library here: the C library's close(), ioctl()
+// and errno don't know about them. (The AROS headers already redirect select.)
+#define closesocket CloseSocket
+#define ioctlsocket( fd, opt, arg ) IoctlSocket( (fd), (opt), (char*)(arg) )
+#define WSAGetLastError() ( SocketBase ? (int)Errno() : 0 )
+#else
 #define closesocket close
 #ifdef PLATFORM_PSVITA
 // this is only used for FIONBIO
@@ -41,6 +48,7 @@ typedef char* LPSTR;
 #define ioctlsocket ioctl
 #endif
 #define WSAGetLastError() errno
+#endif
 #define IPBYTE(A, N) ((BYTE*)&A.s_addr)[N-1]
 #endif
 

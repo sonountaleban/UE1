@@ -83,6 +83,7 @@ private:
 	INT NextId;
 	FCoords ListenerCoords;
 
+	UBOOL ReverbEnabled; // UseReverb is set and the EFX functions were found.
 	ALuint ReverbEffect;
 	ALuint ReverbSlot;
 	UBOOL ReverbOn;

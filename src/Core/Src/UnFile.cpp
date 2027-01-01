@@ -517,7 +517,7 @@ CORE_API TArray<FString> appFindFiles( const char* Spec )
 			// Yes, add the file name to Result.
 			new(Result)FString(Direntp->d_name);
 		}
-	
+
 		// Get next entry.
 		Direntp = readdir( Dirp );
 	}
@@ -1027,7 +1027,7 @@ CORE_API INT appStrnicmp( const char* A, const char* B, INT Count )
 const char* appStrfind( const char* str, const char* find )
 {
 	guard(appStrfind);
-	
+
 	int alnum,length;
 	char f,c;
 
@@ -1071,7 +1071,7 @@ CORE_API void VARARGS appThrowf( const char* Fmt, ... )
 //
 CORE_API UBOOL Parse
 (
-	const char*	Stream, 
+	const char*	Stream,
 	const char*	Match,
 	char*		Value,
 	INT			MaxLen
@@ -1162,8 +1162,8 @@ CORE_API UBOOL ParseObject( const char* Stream, const char* Match, UClass* Class
 //
 CORE_API UBOOL Parse
 (
-	const char*	Stream, 
-	const char*	Match, 
+	const char*	Stream,
+	const char*	Match,
 	FName&		Name
 )
 {
@@ -1373,7 +1373,7 @@ CORE_API UBOOL Parse( const char* Stream, const char* Match, class FGuid& Guid )
 //
 CORE_API UBOOL ParseCommand
 (
-	const char**	Stream, 
+	const char**	Stream,
 	const char*		Match
 )
 {
@@ -1492,7 +1492,7 @@ CORE_API UBOOL ParseLine
 		// Start of comments.
 		if( !IsQuoted && !Exact && (*Stream)[0]=='/' && (*Stream)[1]=='/' )
 			Ignore = 1;
-		
+
 		// Command chaining.
 		if( !IsQuoted && !Exact && **Stream=='|' )
 			break;

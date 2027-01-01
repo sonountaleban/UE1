@@ -146,7 +146,6 @@ typedef double   DOUBLE; // 64-bit IEEE double.
 #else
 typedef uint8_t  BYTE;   // 8-bit  unsigned.
 #endif
-typedef uint8_t  BYTE;   // 8-bit  unsigned.
 typedef uint32_t DWORD;  // 32-bit unsigned.
 // Signed base types.
 typedef int32_t  INT;    // 32-bit signed.
