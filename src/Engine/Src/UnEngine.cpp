@@ -198,7 +198,13 @@ UBOOL UEngine::Exec( const char* Cmd, FOutputDevice* Out )
 	// Handle engine command line.
 	if( ParseCommand(&Str,"FLUSH") )
 	{
+#ifdef PLATFORM_AROS
+		// The menu sends this after a brightness change. AROS applies brightness to
+		// the finished picture, so the renderer can keep its textures.
+		GCache.Flush();
+#else
 		Flush();
+#endif
 		Out->Log( "Flushed engine caches" );
 		return 1;
 	}

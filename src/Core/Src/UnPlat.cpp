@@ -379,6 +379,9 @@ void appInit()
 	char Ini[MAX_INI_NAME + 1] = "";
 	char Temp[MAX_INI_NAME + 1] = "";
 	appStrcpy( Ini, appBaseDir() );
+#ifdef PLATFORM_AROS
+	UBOOL NewIni = 0;
+#endif
 	if( Parse( appCmdLine(), "INI=", Temp, ARRAY_COUNT(Temp) ) )
 	{
 		appStrcat( Ini, Temp );
@@ -393,6 +396,9 @@ void appInit()
 			char DefaultIni[MAX_INI_NAME + 1];
 			snprintf( DefaultIni, MAX_INI_NAME, "%sDefault.ini", appBaseDir() );
 			appCopyFile( DefaultIni, Ini );
+#ifdef PLATFORM_AROS
+			NewIni = 1;
+#endif
 		}
 	}
 
@@ -404,6 +410,16 @@ void appInit()
 
 	// Init config cache.
 	GConfigCache.Init( Ini );
+
+#ifdef PLATFORM_AROS
+	// Start at 640x480 on AROS. Only for a newly created ini, so that a
+	// resolution chosen later is kept.
+	if( NewIni )
+	{
+		SetConfigInt( "NSDLDrv.NSDLClient", "ViewportX", 640 );
+		SetConfigInt( "NSDLDrv.NSDLClient", "ViewportY", 480 );
+	}
+#endif
 
 	// Language.
 	if( GetConfigString( "Engine.Engine", "Language", Temp, ARRAY_COUNT(Temp) ) )

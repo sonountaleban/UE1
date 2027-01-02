@@ -57,6 +57,12 @@ class DLL_EXPORT UNOpenGLRenderDevice : public URenderDevice
 	BYTE* Compose;
 	DWORD ComposeSize;
 
+#ifdef PLATFORM_AROS
+	// Copy of the screen, used to apply brightness.
+	GLuint BrightnessTex;
+	INT BrightnessTexX, BrightnessTexY;
+#endif
+
 	// Timing.
 	INT BindCycles, ImageCycles, ComplexCycles, GouraudCycles, TileCycles;
 
@@ -110,6 +116,9 @@ class DLL_EXPORT UNOpenGLRenderDevice : public URenderDevice
 	void ConvertTextureMipI8( const FMipmap* Mip, const FColor* Palette, const UBOOL Masked, BYTE*& UploadBuf, GLenum& UploadFormat, GLenum& InternalFormat );
 	void ConvertTextureMipBGRA7777( const FMipmap* Mip, BYTE*& UploadBuf, GLenum& UploadFormat, GLenum& InternalFormat );
 	void UpdateSwapInterval();
+#ifdef PLATFORM_AROS
+	void ApplyBrightness();
+#endif
 
 	void DrawComplexSurfaceMultiTex( FSceneNode* Frame, FSurfaceInfo& Surface, FSurfaceFacet& Facet );
 	void DrawComplexSurfaceSingleTex( FSceneNode* Frame, FSurfaceInfo& Surface, FSurfaceFacet& Facet );

@@ -58,6 +58,10 @@ UNOpenGLRenderDevice::UNOpenGLRenderDevice()
 	UseWindowBrightness = true;
 	CurrentBrightness = -1.f;
 	SwapInterval = 1;
+#ifdef PLATFORM_AROS
+	BrightnessTex = 0;
+	BrightnessTexX = BrightnessTexY = 0;
+#endif
 }
 
 UBOOL UNOpenGLRenderDevice::Init( UViewport* InViewport )
@@ -146,6 +150,15 @@ void UNOpenGLRenderDevice::Exit()
 
 	Flush();
 
+#ifdef PLATFORM_AROS
+	if( BrightnessTex )
+	{
+		glDeleteTextures( 1, &BrightnessTex );
+		BrightnessTex = 0;
+		BrightnessTexX = BrightnessTexY = 0;
+	}
+#endif
+
 	if( Compose )
 	{
 		appFree( Compose );
@@ -202,6 +215,7 @@ void UNOpenGLRenderDevice::Lock( FPlane FlashScale, FPlane FlashFog, FPlane Scre
 	glClearDepth( 1.0 );
 	glDepthFunc( GL_LEQUAL );
 
+#ifndef PLATFORM_AROS
 	if( UseWindowBrightness )
 	{
 		FLOAT TargetBrightness = CurrentBrightness;
@@ -217,6 +231,7 @@ void UNOpenGLRenderDevice::Lock( FPlane FlashScale, FPlane FlashFog, FPlane Scre
 			SDL_SetWindowBrightness( Window, Gamma );
 		}
 	}
+#endif
 
 	SetBlend( PF_Occlude );
 
@@ -244,10 +259,97 @@ void UNOpenGLRenderDevice::Unlock( UBOOL Blit )
 {
 	guard(UNOpenGLRenderDevice::Unlock);
 
+#ifdef PLATFORM_AROS
+	if( Blit && UseWindowBrightness )
+		ApplyBrightness();
+#endif
+
 	glFlush();
 
 	unguard;
 }
+
+#ifdef PLATFORM_AROS
+//
+// AROS's SDL2 can only set gamma on a screen of its own, not in a window, so the
+// brightness slider is applied to the finished picture instead. This blends a
+// copy of the screen over itself, giving Out = In + K*In*(1-In): black and white
+// stay put, and what is in between gets brighter or darker.
+//
+void UNOpenGLRenderDevice::ApplyBrightness()
+{
+	guard(UNOpenGLRenderDevice::ApplyBrightness);
+
+	const INT SizeX = Viewport->SizeX;
+	const INT SizeY = Viewport->SizeY;
+
+	// Same gamma as the other platforms use. This K matches it exactly at mid grey.
+	const FLOAT Gamma = 0.5f + 1.5f * Viewport->Client->Brightness;
+	const FLOAT K = Clamp( 4.f * ((FLOAT)appPow( 0.5, 1.0 / Gamma ) - 0.5f), -1.f, 1.f );
+	if( Abs( K ) < 0.01f )
+		return;
+
+	// Unbind the cached textures, so that the next draw binds them again.
+	for( INT i = 0; i < MaxTexUnits; ++i )
+		ResetTexture( i );
+	glActiveTexture( GL_TEXTURE0 );
+
+	glPushAttrib( GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
+	glEnable( GL_TEXTURE_2D );
+	if( !BrightnessTex )
+		glGenTextures( 1, &BrightnessTex );
+	glBindTexture( GL_TEXTURE_2D, BrightnessTex );
+	if( SizeX != BrightnessTexX || SizeY != BrightnessTexY )
+	{
+		glTexImage2D( GL_TEXTURE_2D, 0, GL_RGB8, SizeX, SizeY, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL );
+		glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
+		glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
+		glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE );
+		glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE );
+		BrightnessTexX = SizeX;
+		BrightnessTexY = SizeY;
+	}
+	glCopyTexSubImage2D( GL_TEXTURE_2D, 0, 0, 0, 0, 0, SizeX, SizeY );
+
+	glViewport( 0, 0, SizeX, SizeY );
+	glDisable( GL_DEPTH_TEST );
+	glDisable( GL_ALPHA_TEST );
+	glDepthMask( GL_FALSE );
+	glColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
+	glEnable( GL_BLEND );
+	if( K > 0.f )
+	{
+		glBlendFunc( GL_ONE_MINUS_DST_COLOR, GL_ONE );
+		glColor4f( K, K, K, 1.f );
+	}
+	else
+	{
+		glBlendFunc( GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA );
+		glColor4f( -K, -K, -K, -K );
+	}
+
+	glMatrixMode( GL_PROJECTION );
+	glLoadIdentity();
+	glMatrixMode( GL_MODELVIEW );
+	glPushMatrix();
+	glLoadIdentity();
+	glBegin( GL_TRIANGLE_FAN );
+		glTexCoord2f( 0.f, 0.f ); glVertex2f( -1.f, -1.f );
+		glTexCoord2f( 1.f, 0.f ); glVertex2f( +1.f, -1.f );
+		glTexCoord2f( 1.f, 1.f ); glVertex2f( +1.f, +1.f );
+		glTexCoord2f( 0.f, 1.f ); glVertex2f( -1.f, +1.f );
+	glEnd();
+	glPopMatrix();
+
+	glBindTexture( GL_TEXTURE_2D, 0 );
+	glPopAttrib();
+
+	// Have the next frame set its viewport and projection again.
+	SetSceneNode( NULL );
+
+	unguard;
+}
+#endif
 
 void UNOpenGLRenderDevice::DrawComplexSurface( FSceneNode* Frame, FSurfaceInfo& Surface, FSurfaceFacet& Facet )
 {

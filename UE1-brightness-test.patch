@@ -1,0 +1,67 @@
+diff --git a/src/NOpenGLDrv/NOpenGLDrv.cpp b/src/NOpenGLDrv/NOpenGLDrv.cpp
+index a50b476..257bce3 100644
+--- a/src/NOpenGLDrv/NOpenGLDrv.cpp
++++ b/src/NOpenGLDrv/NOpenGLDrv.cpp
+@@ -109,6 +109,9 @@ UBOOL UNOpenGLRenderDevice::Init( UViewport* InViewport )
+ 	}
+ 
+ 	debugf( NAME_Log, "Got OpenGL %d.%d", GLVersion.major, GLVersion.minor );
++#ifdef PLATFORM_AROS
++	debugf( NAME_Log, "BRIGHTTEST init: UseWindowBrightness=%i renderer=%s", UseWindowBrightness, (const char*)glGetString( GL_RENDERER ) );
++#endif
+ 
+ 	EnsureComposeSize( 256 * 256 * 4 );
+ 	verify( Compose );
+@@ -276,6 +279,18 @@ void UNOpenGLRenderDevice::Unlock( UBOOL Blit )
+ // copy of the screen over itself, giving Out = In + K*In*(1-In): black and white
+ // stay put, and what is in between gets brighter or darker.
+ //
++// Temporary test code: average colour of the middle line of the picture.
++static INT MiddleLineAverage( INT SizeX, INT SizeY )
++{
++	static BYTE Line[8192*4];
++	const INT Width = Min( SizeX, 8192 );
++	glReadPixels( 0, SizeY/2, Width, 1, GL_RGBA, GL_UNSIGNED_BYTE, Line );
++	INT Sum = 0;
++	for( INT i = 0; i < Width; ++i )
++		Sum += Line[i*4] + Line[i*4+1] + Line[i*4+2];
++	return Width ? Sum / (Width*3) : 0;
++}
++
+ void UNOpenGLRenderDevice::ApplyBrightness()
+ {
+ 	guard(UNOpenGLRenderDevice::ApplyBrightness);
+@@ -286,8 +301,20 @@ void UNOpenGLRenderDevice::ApplyBrightness()
+ 	// Same gamma as the other platforms use. This K matches it exactly at mid grey.
+ 	const FLOAT Gamma = 0.5f + 1.5f * Viewport->Client->Brightness;
+ 	const FLOAT K = Clamp( 4.f * ((FLOAT)appPow( 0.5, 1.0 / Gamma ) - 0.5f), -1.f, 1.f );
++	// Temporary test code: report each new slider value.
++	static FLOAT Reported = -1.f;
++	const UBOOL Report = Reported != Viewport->Client->Brightness;
++	Reported = Viewport->Client->Brightness;
++	if( Report )
++		debugf( NAME_Log, "BRIGHTTEST slider=%f K=%f size=%ix%i", Reported, K, SizeX, SizeY );
+ 	if( Abs( K ) < 0.01f )
+ 		return;
++	INT Before = 0;
++	if( Report )
++	{
++		while( glGetError() != GL_NO_ERROR ) {}
++		Before = MiddleLineAverage( SizeX, SizeY );
++	}
+ 
+ 	// Unbind the cached textures, so that the next draw binds them again.
+ 	for( INT i = 0; i < MaxTexUnits; ++i )
+@@ -341,6 +368,12 @@ void UNOpenGLRenderDevice::ApplyBrightness()
+ 	glEnd();
+ 	glPopMatrix();
+ 
++	if( Report )
++	{
++		const INT After = MiddleLineAverage( SizeX, SizeY );
++		debugf( NAME_Log, "BRIGHTTEST picture before=%i after=%i glerror=%i", Before, After, (INT)glGetError() );
++	}
++
+ 	glBindTexture( GL_TEXTURE_2D, 0 );
+ 	glPopAttrib();
+ 

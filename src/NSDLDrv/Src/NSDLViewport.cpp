@@ -642,6 +642,30 @@ void* UNSDLViewport::GetWindow()
 	return (void*)hWnd;
 }
 
+#ifdef PLATFORM_AROS
+//
+// AROS's SDL2 can reopen the window on a fullscreen change without moving the
+// OpenGL context to it. SDL only moves a context when a different one was last
+// attached, so attach a temporary one and then switch back.
+//
+static void ReattachContext( SDL_Window* Window, SDL_GLContext Context )
+{
+	if( !Context )
+		return;
+
+	SDL_GLContext Temp = SDL_GL_CreateContext( Window );
+	if( !Temp )
+	{
+		debugf( NAME_Warning, "Could not create temporary GL context" );
+		return;
+	}
+	SDL_GL_MakeCurrent( Window, Context ); // Bring SDL's idea of the current context back in step.
+	SDL_GL_MakeCurrent( Window, Temp );
+	SDL_GL_MakeCurrent( Window, Context );
+	SDL_GL_DeleteContext( Temp );
+}
+#endif
+
 //
 // Try to make this viewport fullscreen, matching the fullscreen
 // mode of the nearest x-size to the current window. If already in
@@ -663,6 +687,9 @@ void UNSDLViewport::MakeFullscreen( INT NewX, INT NewY, UBOOL UpdateProfile )
 	Client->FullscreenViewport = this;
 	SetClientSize( NewX, NewY, false );
 	SDL_SetWindowFullscreen( hWnd, SDL_WINDOW_FULLSCREEN );
+#ifdef PLATFORM_AROS
+	ReattachContext( hWnd, GLCtx );
+#endif
 
 	if( UpdateProfile )
 	{
@@ -685,6 +712,9 @@ void UNSDLViewport::EndFullscreen()
 
 	SDL_SetWindowFullscreen( hWnd, 0 );
 	SetClientSize( SavedX, SavedY, false );
+#ifdef PLATFORM_AROS
+	ReattachContext( hWnd, GLCtx );
+#endif
 
 	unguard;
 }
@@ -903,6 +933,10 @@ UBOOL UNSDLViewport::Exec( const char* Cmd, FOutputDevice* Out )
 			Client->EndFullscreen();
 		else if( !(Actor->ShowFlags & SHOW_ChildWindow) )
 			Client->TryRenderDevice( this, "ini:Engine.Engine.GameRenderDevice", 1 );
+
+		// Remember the choice for the next launch.
+		Client->StartupFullscreen = Client->FullscreenViewport != NULL;
+		Client->SaveConfig();
 		return 1;
 	}
 	else if( ParseCommand(&Cmd, "GetCurrentRes") )
